@@ -59,17 +59,8 @@
     .help-card li { margin: 0.45em 0; }
     .help-card .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .help-card .hint { margin: 12px 0 0; color: #9a958a; font-size: 13px; max-width: none; }
-    .credit {
-      position: fixed; left: 12px; top: 72px; bottom: auto; z-index: 1;
-      max-width: min(16rem, 34vw);
-      color: #7a756c; font-size: 11px; line-height: 1.35; pointer-events: none;
-      text-shadow: 0 1px 2px rgba(0,0,0,.65);
-    }
-    .credit a { pointer-events: auto; color: #9a958a; }
-    @media (max-width: 700px) {
-      /* Keep credits in the help card on phones so they never cover the dock or stick. */
-      .credit { display: none; }
-    }
+    .credit-inline { color: #7a756c; }
+    .credit-inline a { color: #9a958a; }
   </style>
 </head>
 <body>
@@ -102,6 +93,7 @@
         <div>
         <h1>Orrery</h1>
         <p>Interactive solar system. Drag to look, tap a world to visit, walk on planets, fly the rings or a black hole. <button type="button" id="helpOpen" style="height:auto;padding:0;border:0;background:none;color:#e4b15a;text-decoration:underline;cursor:pointer;font:inherit">How to play</button> · <a href="../#work">Back to GPTWorks</a></p>
+        <p class="credit-inline">Planet maps from NASA / JPL / USGS. Uranus wrap adapted from Solar System Scope (CC BY 4.0). <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">NASA media guidelines</a></p>
         </div>
       </div>
       <div class="row">
@@ -156,7 +148,6 @@
         </div>
       </div>
   </div>
-  <p class="credit" id="credit">Planet maps from NASA / JPL / USGS. Uranus wrap adapted from Solar System Scope (CC BY 4.0). <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">NASA media guidelines</a></p>
   <script type="importmap">
     {
       "imports": {
