@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Water Tornado | GPTWorks</title>
+  <meta name="description" content="Build a water tornado: a two-bottle vortex, then a small pump system that keeps the funnel spinning.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,460;9..144,560&family=Josefin+Sans:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/cosmos/tools.css">
+  <link rel="stylesheet" href="../assets/cosmos/spheres.css">
+  <style>
+    .stage {
+      position: relative;
+      height: min(70vw, 360px);
+      min-height: 260px;
+      margin: 18px 0 8px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(280px 140px at 50% 78%, rgba(150, 196, 255, 0.16), transparent 70%),
+        radial-gradient(220px 120px at 50% 24%, rgba(255, 255, 255, 0.05), transparent 62%),
+        #05070c;
+    }
+    .rig {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      width: 250px;
+      height: calc(100% - 36px);
+      transform: translateX(-50%);
+    }
+    .basin {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 230px;
+      height: 42px;
+      transform: translateX(-50%);
+      border-radius: 0 0 16px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: linear-gradient(180deg, rgba(120, 176, 230, 0.28), rgba(28, 70, 120, 0.55));
+      box-shadow: inset 0 8px 14px rgba(200, 226, 255, 0.16);
+    }
+    .cylinder {
+      position: absolute;
+      left: 50%;
+      bottom: 34px;
+      width: 128px;
+      height: calc(100% - 48px);
+      transform: translateX(-50%);
+      border-radius: 16px 16px 10px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 28%, rgba(255, 255, 255, 0.02) 72%, rgba(255, 255, 255, 0.18));
+      overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(186, 214, 255, 0.18), 0 16px 30px rgba(0, 0, 0, 0.35);
+    }
+    .water {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 86%;
+      background: linear-gradient(180deg, rgba(186, 220, 255, 0.42), rgba(46, 112, 186, 0.62) 42%, rgba(16, 52, 102, 0.78));
+      overflow: hidden;
+    }
+    .swirl {
+      position: absolute;
+      left: -45%;
+      top: -45%;
+      width: 190%;
+      height: 190%;
+      background: repeating-conic-gradient(from 20deg, rgba(255, 255, 255, 0.22) 0 7deg, transparent 7deg 20deg);
+      mix-blend-mode: screen;
+      opacity: 0.72;
+      animation: spin 3.6s linear infinite;
+    }
+    .funnel {
+      position: absolute;
+      left: 50%;
+      top: -2%;
+      width: 86%;
+      height: 108%;
+      transform: translateX(-50%);
+      background: #07090e;
+      clip-path: polygon(26% 0, 74% 0, 53% 100%, 47% 100%);
+      filter: drop-shadow(0 0 6px rgba(214, 232, 255, 0.85));
+    }
+    .orbit {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: 78px;
+      height: 48px;
+      margin: -24px 0 0 -39px;
+      animation: spin 2.4s linear infinite;
+    }
+    .orbit i {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 8px #fff;
+    }
+    .orbit.o2 { width: 96px; height: 64px; margin: -32px 0 0 -48px; top: 62%; animation-duration: 3.1s; animation-direction: reverse; }
+    .orbit.o3 { width: 64px; height: 40px; margin: -20px 0 0 -32px; top: 30%; animation-duration: 1.8s; }
+    .orbit.o2 i { width: 3px; height: 3px; opacity: 0.8; }
+    .jet {
+      position: absolute;
+      top: 22%;
+      right: 58px;
+      width: 54px;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(232, 244, 255, 0.95));
+      filter: drop-shadow(0 0 6px rgba(210, 230, 255, 0.8));
+      animation: jet 1.8s ease-in-out infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes jet {
+      0%, 100% { opacity: 0.45; transform: translateX(4px); }
+      50% { opacity: 1; transform: translateX(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .swirl, .orbit, .jet { animation: none; }
+      .swirl { opacity: 0.45; }
+    }
+
+    .stepper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 8px;
+    }
+    .stepper button {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--ui);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .stepper button[aria-current="step"] {
+      color: #111;
+      border-color: transparent;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 0 18px rgba(210, 225, 255, 0.35);
+    }
+    .stepper button.done { color: var(--laser); border-color: rgba(255, 255, 255, 0.45); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .progress {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      margin: 10px 0 22px;
+    }
+    .progress > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.72);
+      transition: width 0.35s ease;
+    }
+    .step-panel[hidden] { display: none !important; }
+    .step-panel h2 { margin-top: 0; }
+    .checklist { list-style: none; padding: 0; margin: 12px 0 0; }
+    .checklist li {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: start;
+      margin: 10px 0;
+      color: #d9d3e4;
+    }
+    .checklist input {
+      margin-top: 6px;
+      accent-color: #fff;
+      width: auto;
+    }
+    .checklist label {
+      display: inline;
+      margin: 0;
+      font-family: var(--text);
+      font-size: 1.02rem;
+      letter-spacing: 0;
+      text-transform: none;
+      color: #d9d3e4;
+    }
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .compare .demo {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: #0c0b12;
+      min-height: 120px;
+    }
+    .compare .demo strong {
+      display: block;
+      font-family: var(--ui);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--laser);
+      margin-bottom: 10px;
+    }
+    .glug, .smooth {
+      height: 10px;
+      margin: 28px 8px 0;
+      border-radius: 999px;
+      background: rgba(150, 196, 255, 0.35);
+    }
+    .glug {
+      background:
+        linear-gradient(90deg, rgba(150, 196, 255, 0.8) 0 18%, transparent 18% 32%, rgba(150, 196, 255, 0.8) 32% 48%, transparent 48% 64%, rgba(150, 196, 255, 0.8) 64% 80%, transparent 80%);
+    }
+    .smooth {
+      background: linear-gradient(90deg, transparent, rgba(186, 220, 255, 0.2) 20%, rgba(255, 255, 255, 0.85) 50%, rgba(186, 220, 255, 0.2) 80%, transparent);
+      box-shadow: 0 0 12px rgba(200, 226, 255, 0.45);
+    }
+    @media (max-width: 640px) { .compare { grid-template-columns: 1fr; } }
+
+    .diagram {
+      width: 100%;
+      height: auto;
+      margin-top: 8px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #0c0b12;
+    }
+    .diagram text {
+      font-family: "Josefin Sans", "Avenir Next", sans-serif;
+      fill: #f7f4ef;
+    }
+  </style>
+</head>
+<body>
+  <header class="tool-header">
+    <a class="brand" href="../"><img src="../images/gptworks-logo.png" alt="" width="36" height="36"> GPTWorks</a>
+    <nav aria-label="Secondary">
+      <a href="index.html">Tools</a>
+      <a href="../#tribute">For my son</a>
+      <a href="fiber-optics-night-sky.html">Night sky</a>
+    </nav>
+  </header>
+
+  <main class="tool-main">
+    <p class="badge">How-to</p>
+    <p class="kicker">Home projects</p>
+    <h1>Water Tornado</h1>
+    <p class="lede">Give water a spin and only one way out. It opens a funnel of air and keeps circling. Two bottles show it once. A small pump keeps it going.</p>
+
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="rig">
+        <div class="basin"></div>
+        <div class="cylinder">
+          <div class="water">
+            <div class="swirl"></div>
+            <span class="orbit o1"><i></i></span>
+            <span class="orbit o2"><i></i></span>
+            <span class="orbit o3"><i></i></span>
+            <div class="funnel"></div>
+          </div>
+        </div>
+        <div class="jet"></div>
+      </div>
+    </div>
+    <p class="note">A preview of the funnel. The steps below are the real build. The bottle version needs no pump.</p>
+
+    <div class="stepper" id="stepper" role="tablist" aria-label="Build steps"></div>
+    <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+
+    <section class="panel step-panel" data-step="0">
+      <h2>1 · Why it spins</h2>
+      <p>A water tornado is a vortex: water moving in a circle around a core of air. You make it with two things: a spin, and a drain in the center.</p>
+      <p>Spinning water does not fall straight down a center hole. It spirals inward. Closer to the middle, it moves faster — the same reason a skater spins faster with their arms pulled in. That fast center is what opens the funnel.</p>
+      <div class="compare">
+        <div class="demo">
+          <strong>No spin</strong>
+          <div class="glug"></div>
+          <p class="note">Air and water take turns at the hole. You get a glug-glug.</p>
+        </div>
+        <div class="demo">
+          <strong>With a spin</strong>
+          <div class="smooth"></div>
+          <p class="note">Air rises in the middle. Water goes down around it in one smooth pour.</p>
+        </div>
+      </div>
+      <ul class="list">
+        <li>The <strong>bottle tornado</strong> is two bottles, mouth to mouth. You swirl it by hand. It runs until the top bottle is empty.</li>
+        <li>The <strong>tornado system</strong> is the same funnel with a pump. Water drains out the center, the pump sends it back, and a tube lays it along the wall so the spin does not die.</li>
+      </ul>
+    </section>
+
+    <section class="panel step-panel" data-step="1" hidden>
+      <h2>2 · Safety first</h2>
+      <ul class="list">
+        <li>An adult cuts plastic, makes the cap hole, and plugs in the pump. Kids can swirl the bottles and watch.</li>
+        <li>Use a pump that is sold as <strong>submersible</strong>, for an aquarium or a tabletop fountain. Do not open it, splice the cord, or invent a power supply.</li>
+        <li>Plug into a <strong>GFCI outlet</strong> — the kind with Test and Reset buttons — or a GFCI adapter. If you do not have one, skip the pump and stay with the bottles.</li>
+        <li>The plug and any cord joint stay <strong>outside the bin and dry</strong>. Dry your hands before you touch the plug. Unplug before your hands go in the water.</li>
+        <li>The pump has to stay underwater while it runs. Running it dry burns it out.</li>
+        <li>Plastic bottles and a plastic bin only. No glass.</li>
+        <li>Put a towel under the bin. Spilled water is slippery. Unplug and empty everything when you are done, and do not leave it running alone.</li>
+      </ul>
+      <p class="note">This is a kitchen-table science build. Follow the pump’s own manual. It is not electrical or plumbing instructions.</p>
+    </section>
+
+    <section class="panel step-panel" data-step="2" hidden>
+      <h2>3 · What to gather</h2>
+      <p>The first four items are the whole bottle tornado. The rest are only for the pump system.</p>
+      <ul class="checklist" id="buyList">
+        <li><input type="checkbox" id="b1"><label for="b1">Two matching clear plastic bottles, 1-liter or 2-liter, labels peeled off</label></li>
+        <li><input type="checkbox" id="b2"><label for="b2">A tornado-tube connector, or a metal washer with a hole about the width of a pencil, plus duct tape</label></li>
+        <li><input type="checkbox" id="b3"><label for="b3">Water, and one drop of food coloring if you want the spin easier to see</label></li>
+        <li><input type="checkbox" id="b4"><label for="b4">Optional, bottles only: a pinch of glitter. Do not put glitter in the pump.</label></li>
+        <li><input type="checkbox" id="b5"><label for="b5">A third 2-liter bottle and its cap, plus a plastic storage bin with a lid</label></li>
+        <li><input type="checkbox" id="b6"><label for="b6">A small submersible fountain or aquarium pump, about 80–160 gallons per hour (300–600 liters per hour)</label></li>
+        <li><input type="checkbox" id="b7"><label for="b7">A few feet of clear tubing that pushes snugly onto that pump’s outlet</label></li>
+        <li><input type="checkbox" id="b8"><label for="b8">Duct tape, a towel, and either a 3/8 inch (10 mm) drill bit or a nail and a scrap of wood</label></li>
+      </ul>
+      <p class="note">Checkboxes stay in this browser so you can shop later. A bigger pump will splash a soda bottle and overflow it. Bigger is not better here.</p>
+    </section>
+
+    <section class="panel step-panel" data-step="3" hidden>
+      <h2>4 · Bottle tornado</h2>
+      <p>Do this first. It takes a few minutes, and it is the same physics as the system.</p>
+      <ol class="list">
+        <li>Rinse the bottles and peel the labels so you can see through them.</li>
+        <li>Fill one bottle about three-quarters full. One drop of food coloring is enough. A pinch of glitter is optional. Leave the other bottle empty.</li>
+        <li>Join the mouths. A tornado tube screws onto both. With a washer: set the washer between the two mouths so the holes line up, then wrap duct tape tightly around both necks. The joint should not leak, and the washer hole should stay open. That hole is about the width of a pencil. Much bigger and the funnel will not hold. Much smaller and it only drips.</li>
+        <li>Flip the pair so the water is on top. Hold the taped necks, not just the ends of the bottles.</li>
+        <li>Swirl the top bottle in a flat circle, the way you stir a pot. A few seconds is enough. Stop and watch.</li>
+      </ol>
+      <p>You want a column of air, wide at the top of the water and tight at the hole, with the water pouring down smoothly. If it glugs, swirl a little longer. Then check that the hole is open, about pencil width, and that tape is not covering it.</p>
+      <p class="note">A single drop of dish soap on a later try makes this funnel fall apart. That is a real effect, and it is messy. Keep soap out of the bottles if you want the tornado, and keep it out of the pump entirely.</p>
+    </section>
+
+    <section class="panel step-panel" data-step="4" hidden>
+      <h2>5 · Build the system</h2>
+      <p>The bottle’s cap, with one small hole, is the drain. The pump puts the water back along the wall. The drawing is the whole machine.</p>
+      <svg class="diagram" viewBox="0 0 720 340" role="img">
+        <title>Schematic of the water tornado system</title>
+        <desc>A clear bottle stands cap-down through a bin lid. A pump in the bin sends water up a tube and into the bottle along the inner wall. Water returns through a small hole in the cap. The pump cord leaves through a notch at the lid edge and stays dry.</desc>
+        <rect x="70" y="214" width="470" height="96" rx="14" fill="#10243c" stroke="rgba(255,255,255,0.4)"></rect>
+        <rect x="70" y="200" width="470" height="16" rx="4" fill="#1a334f" stroke="rgba(255,255,255,0.45)"></rect>
+        <rect x="250" y="36" width="150" height="150" rx="10" fill="rgba(90,150,210,0.35)" stroke="rgba(255,255,255,0.7)" stroke-width="2"></rect>
+        <polygon points="286,48 364,48 316,176 300,176" fill="#0c0b12" stroke="rgba(220,236,255,0.8)" stroke-width="1.5"></polygon>
+        <rect x="292" y="176" width="66" height="28" rx="4" fill="#d5e4ff" stroke="#111"></rect>
+        <circle cx="325" cy="190" r="6" fill="#0c0b12"></circle>
+        <path d="M430 250 C470 250 490 210 500 120" fill="none" stroke="rgba(186,220,255,0.9)" stroke-width="6" stroke-linecap="round"></path>
+        <path d="M500 120 C500 96 430 78 392 78" fill="none" stroke="rgba(186,220,255,0.9)" stroke-width="6" stroke-linecap="round"></path>
+        <path d="M392 78 L368 92" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"></path>
+        <circle cx="400" cy="262" r="18" fill="#d5e4ff"></circle>
+        <path d="M392 262 h16 M400 254 v16" stroke="#10243c" stroke-width="2"></path>
+        <path d="M548 206 v-28" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="4"></path>
+        <text x="78" y="28" font-size="15">Air funnel</text>
+        <text x="430" y="64" font-size="15">In along the wall</text>
+        <text x="372" y="196" font-size="14">Cap hole</text>
+        <text x="428" y="292" font-size="15">Pump, underwater</text>
+        <text x="500" y="168" font-size="14">Cord out, and dry</text>
+      </svg>
+      <ol class="list">
+        <li><strong>Cut the bottle.</strong> Adult step. Cut the bottom off a clean 2-liter just above the molded base, where the wall becomes straight. Cover the cut rim with a band of duct tape so the edge is not sharp.</li>
+        <li><strong>Make the drain.</strong> Adult step. Put one hole in the center of the cap, about the width of a pencil (about 3/8 inch, or 10 mm). A drill bit does this cleanly. Otherwise press a nail through the cap into a scrap of wood — not into your hand — and widen it until a pencil just fits. Stop there. You can make it larger later if the bottle overflows. You cannot easily make it smaller. Screw the cap on tight.</li>
+        <li><strong>Seat it in the lid.</strong> Cut a round hole in the bin lid, big enough for the cap to pass through and smaller than the bottle’s shoulder. The bottle sits cap-down, shoulder on the lid, cap inside the bin. Cut a small notch at the lid’s edge for the pump cord and the tube. Drips from that notch should fall back into the bin.</li>
+        <li><strong>Set the pump.</strong> Put the pump in the bin and push the tubing onto its outlet until it stays. Fill with room-temperature water until the pump is covered by at least an inch, plus about another liter for what the bottle will hold. Lay the cord through the notch. Put the lid on.</li>
+        <li><strong>Aim the return.</strong> Sit the bottle in the lid hole. Bring the tube up the outside, over the taped rim, and point the open end along the inside wall — the way water goes when you swirl a cup, not at the center. Tape it there. The outlet should end up just under the water line once the bottle fills. A couple of inches down from the rim is a good start.</li>
+        <li><strong>Start it.</strong> Dry your hands. Plug into the GFCI outlet. Water climbs the tube, skims the wall, and falls back through the cap. Give it a few seconds. A funnel should open down the middle.</li>
+      </ol>
+      <p class="note">All of the water belongs in the bin. If the shoulder leak is large, the bottle will not hold a column. Wrap tape around the neck where it meets the lid, unplugged and dried first, so the cap hole is the only way out.</p>
+    </section>
+
+    <section class="panel step-panel" data-step="5" hidden>
+      <h2>6 · Tune the funnel</h2>
+      <ul class="list">
+        <li><strong>It overflows the rim.</strong> Unplug. The cap hole is a little small, or the pump is a little strong. Pinch the tube with a binder clip to slow the flow, or widen the cap hole slightly. Plug back in only when your hands are dry.</li>
+        <li><strong>The bottle will not hold water.</strong> The cap hole is too big, or water is escaping around the lid. Tape that leak. The target is still a pencil-width hole.</li>
+        <li><strong>It swirls, but no funnel.</strong> The tube is aimed at the middle. Point it along the wall. The jet works better once it is under the surface.</li>
+        <li><strong>The funnel leans.</strong> Stand the bottle straight. If the jet hits the bottle’s seam, rotate the bottle until the stream runs on smooth wall.</li>
+        <li><strong>The pump gulps and spits.</strong> The water in the bin got too low when the bottle filled. Pour more water in through the open top so the pump stays covered.</li>
+        <li><strong>It looks cloudy.</strong> Too much coloring, or soap left in the bottle. Empty it, rinse, and refill.</li>
+      </ul>
+      <p>Watch one speck, or the drop of coloring. It circles. It does not drop straight down. The dark core is air. The water is the wall around it.</p>
+      <p>Unplug and watch the funnel fade. The spin runs out once the pump stops pushing. Empty the bin, leave the cap off so the bottle dries, and keep the cord on the dry side of the towel.</p>
+      <p class="note">Bottle tornado: about ten minutes. The pump system: most of an hour the first time, almost all of it the holes and the lid.</p>
+    </section>
+
+    <div class="actions">
+      <button class="ghost" type="button" id="prevBtn">Back</button>
+      <button class="primary" type="button" id="nextBtn">Next</button>
+      <a class="button ghost" href="fiber-optics-night-sky.html">Fiber-optic night sky</a>
+    </div>
+  </main>
+
+  <footer class="tool-footer">
+    <p>&copy; GPTWorks. Free to use. A tabletop science build — follow the pump manual, use a GFCI outlet, and unplug it when you are done.</p>
+  </footer>
+
+  <script>
+    const steps = ["Spin", "Safety", "Parts", "Bottles", "System", "Tune"];
+    const panels = [...document.querySelectorAll(".step-panel")];
+    const stepper = document.getElementById("stepper");
+    const bar = document.getElementById("bar");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    let index = 0;
+
+    steps.forEach((label, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = `${i + 1}. ${label}`;
+      btn.addEventListener("click", () => show(i));
+      stepper.appendChild(btn);
+    });
+
+    function show(i) {
+      index = Math.max(0, Math.min(panels.length - 1, i));
+      panels.forEach((p, n) => { p.hidden = n !== index; });
+      [...stepper.children].forEach((b, n) => {
+        b.setAttribute("aria-current", n === index ? "step" : "false");
+        b.classList.toggle("done", n < index);
+      });
+      bar.style.width = ((index + 1) / panels.length * 100) + "%";
+      prevBtn.disabled = index === 0;
+      nextBtn.textContent = index === panels.length - 1 ? "Done" : "Next";
+      nextBtn.disabled = index === panels.length - 1;
+    }
+
+    function initialStep() {
+      const raw = (location.hash || "").replace(/^#/, "") || new URLSearchParams(location.search).get("step") || "";
+      const asNumber = Number(raw);
+      if (Number.isInteger(asNumber) && asNumber >= 1 && asNumber <= steps.length) return asNumber - 1;
+      const named = steps.findIndex((label) => label.toLowerCase() === raw.toLowerCase());
+      return named >= 0 ? named : 0;
+    }
+
+    prevBtn.addEventListener("click", () => show(index - 1));
+    nextBtn.addEventListener("click", () => {
+      if (index < panels.length - 1) show(index + 1);
+    });
+    show(initialStep());
+
+    const buyKey = "gptworks-water-tornado-parts";
+    try {
+      const saved = JSON.parse(localStorage.getItem(buyKey) || "{}");
+      document.querySelectorAll("#buyList input").forEach((el) => {
+        if (saved[el.id]) el.checked = true;
+        el.addEventListener("change", () => {
+          const next = {};
+          document.querySelectorAll("#buyList input").forEach((box) => { next[box.id] = box.checked; });
+          localStorage.setItem(buyKey, JSON.stringify(next));
+        });
+      });
+    } catch (err) {}
+  </script>
+</body>
+</html>
