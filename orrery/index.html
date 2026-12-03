@@ -59,6 +59,8 @@
     .help-card li { margin: 0.45em 0; }
     .help-card .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .help-card .hint { margin: 12px 0 0; color: #9a958a; font-size: 13px; max-width: none; }
+    .credit-inline { color: #7a756c; }
+    .credit-inline a { color: #9a958a; }
   </style>
 </head>
 <body>
@@ -77,6 +79,7 @@
         <li>Use <b>Pause</b> and the speed slider to slow or speed the orbits.</li>
       </ol>
       <p class="hint">Built for wonder — especially for kids who love planets. You cannot “win.” Just look around.</p>
+      <p class="hint">Planet maps from NASA / JPL / USGS. Uranus wrap adapted from Solar System Scope (CC BY 4.0). <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">NASA media guidelines</a></p>
       <div class="actions">
         <button class="primary" id="helpStart" type="button">Start exploring</button>
         <button id="helpTour" type="button">Start with a tour</button>
@@ -90,6 +93,7 @@
         <div>
         <h1>Orrery</h1>
         <p>Interactive solar system. Drag to look, tap a world to visit, walk on planets, fly the rings or a black hole. <button type="button" id="helpOpen" style="height:auto;padding:0;border:0;background:none;color:#e4b15a;text-decoration:underline;cursor:pointer;font:inherit">How to play</button> · <a href="../#work">Back to GPTWorks</a></p>
+        <p class="credit-inline">Planet maps from NASA / JPL / USGS. Uranus wrap adapted from Solar System Scope (CC BY 4.0). <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">NASA media guidelines</a></p>
         </div>
       </div>
       <div class="row">
@@ -203,9 +207,11 @@
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.02, 500);
     camera.position.set(28, 24, 48);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
-    scene.add(new THREE.HemisphereLight(0xd7e4ff, 0x2a2118, 0.35));
-    scene.add(new THREE.PointLight(0xfff4dc, 4, 0, 0));
+    scene.add(new THREE.AmbientLight(0xc5d0e0, 0.32));
+    scene.add(new THREE.HemisphereLight(0xd7e4ff, 0x1a1410, 0.42));
+    const sunLight = new THREE.PointLight(0xfff1d6, 6.5, 160, 1.2);
+    sunLight.position.set(0, 0, 0);
+    scene.add(sunLight);
 
     function tex(draw, w = 512, h = 256) {
       const c = document.createElement("canvas");
@@ -227,7 +233,23 @@
       if (id === "pluto") return tex((g, w, h) => { g.fillStyle = "#c3b29a"; g.fillRect(0, 0, w, h); g.fillStyle = "#f4efe4"; g.beginPath(); g.ellipse(w * 0.58, h * 0.48, 70, 48, -0.4, 0, Math.PI * 2); g.fill(); });
       return tex((g, w, h) => { g.fillStyle = "#2d5cb0"; g.fillRect(0, 0, w, h); });
     }
-    const ringMap = tex((g, w, h) => { for (let x = 0; x < w; x++) { const t = x / w; const a = t < 0.15 || t > 0.92 ? 0 : 0.35 + Math.sin(t * 80) * 0.2; g.fillStyle = `rgba(236,220,180,${a})`; g.fillRect(x, 0, 1, h); } }, 512, 32);
+    // RingGeometry UVs are cartesian on the disk (not angle/radius). Draw concentric bands.
+    const ringInnerFrac = 1.4 / 2.25;
+    const ringMapFallback = tex((g, w, h) => {
+      const img = g.createImageData(w, h);
+      const cx = w / 2, cy = h / 2, outer = w / 2;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const r = Math.hypot(x - cx, y - cy) / outer;
+        const i = (y * w + x) * 4;
+        if (r < ringInnerFrac || r > 1) continue;
+        const t = (r - ringInnerFrac) / (1 - ringInnerFrac);
+        const gap = (t > 0.42 && t < 0.5) ? 0 : 1;
+        const a = gap * (0.18 + 0.4 * Math.sin(t * 70) * Math.sin(t * 70) + 0.12 * Math.sin(t * 210));
+        img.data[i] = 236; img.data[i + 1] = 220; img.data[i + 2] = 180;
+        img.data[i + 3] = Math.max(0, Math.min(220, Math.floor(a * 255)));
+      }
+      g.putImageData(img, 0, 0);
+    }, 512, 512);
     const diskMap = tex((g, w, h) => {
       const img = g.createImageData(w, h); const cx = w / 2, cy = h / 2;
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -271,6 +293,7 @@
       mars: "maps/mars.jpg",
       jupiter: "maps/jupiter.jpg",
       saturn: "maps/saturn.jpg",
+      uranus: "maps/uranus.jpg",
       neptune: "maps/neptune.jpg",
       pluto: "maps/pluto.jpg",
       io: "maps/io.jpg",
@@ -283,6 +306,7 @@
     for (const [id, file] of Object.entries(mapFiles)) {
       const t = mapLoader.load("textures/" + file);
       t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       wrapMaps[id] = t;
     }
     const planetObjs = [];
@@ -293,13 +317,29 @@
       const spin = new THREE.Group();
       spin.rotation.z = p.tilt;
       const surface = wrapMaps[p.id] || planetMap(p.id);
-      const mesh = new THREE.Mesh(new THREE.SphereGeometry(p.radius, 40, 40), new THREE.MeshStandardMaterial({ map: surface, roughness: 0.72, metalness: 0, emissive: 0xffffff, emissiveMap: surface, emissiveIntensity: 0.42 }));
+      const segs = p.radius > 0.9 ? 64 : 48;
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(p.radius, segs, segs),
+        new THREE.MeshStandardMaterial({
+          map: surface,
+          roughness: p.id === "earth" || p.id === "mars" ? 0.78 : 0.62,
+          metalness: 0.02,
+          // Tiny fill so the night side stays readable without flattening the sphere.
+          emissive: 0xffffff,
+          emissiveMap: surface,
+          emissiveIntensity: 0.12
+        })
+      );
       mesh.userData.id = p.id;
       spin.add(mesh);
       if (p.id === "saturn") {
         const ringPivot = new THREE.Group();
         ringPivot.rotation.x = Math.PI / 2.4;
-        const ring = new THREE.Mesh(new THREE.RingGeometry(p.radius * 1.4, p.radius * 2.25, 96), new THREE.MeshBasicMaterial({ map: ringMap, side: THREE.DoubleSide, transparent: true, depthWrite: false }));
+        // Procedural radial ring map matches RingGeometry UVs; file strip is kept for Media Library reuse.
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(p.radius * 1.4, p.radius * 2.25, 192, 8),
+          new THREE.MeshBasicMaterial({ map: ringMapFallback, side: THREE.DoubleSide, transparent: true, depthWrite: false, opacity: 0.9, alphaTest: 0.04 })
+        );
         ringPivot.add(ring);
         const iceCount = 480;
         const ice = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0xf6f1e6, emissive: 0xfff4d2, emissiveIntensity: 0.45, roughness: 0.4 }), iceCount);
@@ -329,7 +369,16 @@
       ].filter((m) => m.parent === p.id);
       for (const m of moonsHere) {
         const moonMap = wrapMaps[m.id] || null;
-        const meshMoon = new THREE.Mesh(new THREE.SphereGeometry(m.radius, 24, 24), new THREE.MeshStandardMaterial({ color: moonMap ? 0xffffff : m.color, map: moonMap, emissive: moonMap ? 0xffffff : m.color, emissiveMap: moonMap, emissiveIntensity: moonMap ? 0.4 : 0.25, roughness: 0.9 }));
+        const moonMat = {
+          color: moonMap ? 0xffffff : m.color,
+          map: moonMap,
+          roughness: 0.9,
+          metalness: 0,
+          emissive: moonMap ? 0xffffff : m.color,
+          emissiveIntensity: 0.14
+        };
+        if (moonMap) moonMat.emissiveMap = moonMap;
+        const meshMoon = new THREE.Mesh(new THREE.SphereGeometry(m.radius, 32, 32), new THREE.MeshStandardMaterial(moonMat));
         meshMoon.userData.id = m.id;
         const holder = new THREE.Group();
         holder.add(meshMoon);
@@ -393,18 +442,30 @@
       group.position.set(g.pos[0], g.pos[1], g.pos[2]);
       group.rotation.set(g.tilt[0], g.tilt[1], g.tilt[2]);
       const spin = new THREE.Group();
-      const mesh = new THREE.Mesh(new THREE.CircleGeometry(g.radius, 72), new THREE.MeshBasicMaterial({ map: galaxyMap(g), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+      const mesh = new THREE.Mesh(new THREE.CircleGeometry(g.radius, 72), new THREE.MeshBasicMaterial({ map: galaxyMap(g), transparent: true, depthWrite: false, side: THREE.DoubleSide, alphaTest: 0.02 }));
       mesh.userData.id = g.id;
       spin.add(mesh);
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ color: g.core, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
-      halo.scale.set(g.radius * 3.2, g.radius * 3.2, 1);
+      // Soft circular glow (not a square Sprite card).
+      const glowTex = tex((ctx, w, h) => {
+        const grd = ctx.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2);
+        grd.addColorStop(0, "rgba(255,255,255,0.55)");
+        grd.addColorStop(0.45, "rgba(255,255,255,0.12)");
+        grd.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }, 128, 128);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: g.core, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
+      halo.scale.set(g.radius * 2.4, g.radius * 2.4, 1);
       group.add(halo, spin);
       scene.add(group);
       live.set(g.id, group.position);
       galaxySpins.push(spin);
     }
     const loader3d = new GLTFLoader();
-    function placeModel(url, id, x, y, z) {
+    function placeModel(url, id, x, y, z, scale = 1) {
       loader3d.load(url, (gltf) => {
         gltf.scene.traverse((obj) => {
           if (obj.isMesh) {
@@ -412,30 +473,69 @@
             const color = obj.geometry.getAttribute("color");
             const prev = Array.isArray(obj.material) ? obj.material : [obj.material];
             const map = prev.find((mat) => mat && mat.map)?.map || null;
-            obj.material = new THREE.MeshBasicMaterial({ color: 0xffffff, map, vertexColors: !!color, side: THREE.DoubleSide, toneMapped: false });
+            // Vertex-colored NASA nebulae: Basic keeps far-field color; avoid Standard→black blobs.
+            obj.material = new THREE.MeshBasicMaterial({
+              color: 0xffffff,
+              map,
+              vertexColors: !!color,
+              side: THREE.DoubleSide,
+              toneMapped: false
+            });
           }
         });
         gltf.scene.position.set(x, y, z);
+        gltf.scene.scale.setScalar(scale);
         scene.add(gltf.scene);
         live.set(id, gltf.scene.position);
       });
     }
-    placeModel("models/pillars.glb", "pillars", 24, -30, -92);
-    placeModel("models/crab.glb", "crab", -78, 22, -108);
-    placeModel("models/casa.glb", "casa", 72, 16, -118);
-    function poster(url, id, x, y, z, w, h) {
+    placeModel("models/pillars.glb", "pillars", 24, -30, -92, 1.15);
+    placeModel("models/crab.glb", "crab", -78, 22, -108, 1.05);
+    placeModel("models/casa.glb", "casa", 72, 16, -118, 1.05);
+    function softPoster(url, id, x, y, z, size, round = true) {
       const loader = new THREE.TextureLoader();
-      loader.load("textures/" + url, (tex) => {
+      loader.load("textures/" + url, (base) => {
+        base.colorSpace = THREE.SRGBColorSpace;
+        const img = base.image;
+        const c = document.createElement("canvas");
+        const side = 1024;
+        c.width = side; c.height = side;
+        const g = c.getContext("2d");
+        g.clearRect(0, 0, side, side);
+        const pad = round ? side * 0.06 : side * 0.04;
+        const iw = side - pad * 2, ih = side - pad * 2;
+        g.save();
+        g.beginPath();
+        if (round) g.arc(side / 2, side / 2, side * 0.47, 0, Math.PI * 2);
+        else { const r = 36; g.moveTo(pad + r, pad); g.arcTo(pad + iw, pad, pad + iw, pad + ih, r); g.arcTo(pad + iw, pad + ih, pad, pad + ih, r); g.arcTo(pad, pad + ih, pad, pad, r); g.arcTo(pad, pad, pad + iw, pad, r); }
+        g.closePath();
+        g.clip();
+        const aspect = (img.width || 1) / (img.height || 1);
+        let dw = iw, dh = iw / aspect;
+        if (dh < ih) { dh = ih; dw = ih * aspect; }
+        g.drawImage(img, side / 2 - dw / 2, side / 2 - dh / 2, dw, dh);
+        g.restore();
+        const fade = g.createRadialGradient(side / 2, side / 2, side * 0.34, side / 2, side / 2, side * 0.5);
+        fade.addColorStop(0, "rgba(0,0,0,0)");
+        fade.addColorStop(0.72, "rgba(0,0,0,0)");
+        fade.addColorStop(1, "rgba(0,0,0,1)");
+        g.globalCompositeOperation = "destination-out";
+        g.fillStyle = fade;
+        g.fillRect(0, 0, side, side);
+        const tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
-        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, toneMapped: false }));
+        const mesh = new THREE.Mesh(
+          new THREE.CircleGeometry(size * 0.5, 64),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+        );
         mesh.position.set(x, y, z);
         mesh.userData.id = id;
         scene.add(mesh);
         live.set(id, mesh.position);
       });
     }
-    poster("ced214.jpg", "ced214", -36, 6, -70, 22, 13.7);
-    poster("universe.jpg", "universe", 0, 18, -240, 72, 72);
+    softPoster("ced214.jpg", "ced214", -36, 6, -70, 18, true);
+    softPoster("universe.jpg", "universe", 0, 18, -240, 78, true);
     live.set("blackhole", HOLE);
     live.set("sun", new THREE.Vector3());
 
