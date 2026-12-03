@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="A glass cylinder of water with a spinning air funnel">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d7ebff" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#3c86c9" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#12345e" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="0.18" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="0.82" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.5"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="62%" r="40%">
+      <stop offset="0" stop-color="#9ec8ff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#9ec8ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="#05070c"/>
+  <circle cx="400" cy="470" r="280" fill="url(#glow)"/>
+  <ellipse cx="400" cy="640" rx="210" ry="34" fill="#14345c" stroke="#d5e4ff" stroke-opacity="0.55"/>
+  <rect x="278" y="168" width="244" height="452" rx="22" fill="url(#water)"/>
+  <polygon points="338,196 462,196 418,590 382,590" fill="#05070c"/>
+  <path d="M330 280c40 18 90-10 130 16" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3"/>
+  <path d="M324 360c50 20 100-16 146 12" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="3"/>
+  <path d="M332 450c36 16 84-8 120 14" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="3"/>
+  <rect x="278" y="168" width="244" height="452" rx="22" fill="url(#glass)" stroke="#f7f4ef" stroke-opacity="0.72" stroke-width="3"/>
+  <ellipse cx="400" cy="196" rx="92" ry="14" fill="none" stroke="#ffffff" stroke-opacity="0.55"/>
+  <circle cx="470" cy="300" r="3" fill="#fff"/>
+  <circle cx="336" cy="390" r="2.5" fill="#fff" fill-opacity="0.85"/>
+  <circle cx="456" cy="470" r="2" fill="#fff" fill-opacity="0.7"/>
+</svg>
