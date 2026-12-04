@@ -368,6 +368,46 @@ section[id] { scroll-margin-top: 84px; }
 .section-intro { max-width: 40rem; font-size: 1.15rem; }
 .section-head { max-width: 42rem; margin-bottom: 8px; }
 
+.record-hero { margin: 28px 0 0; }
+.record-hero img,
+.record-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--glass-radius);
+  background: #07010f;
+}
+.record-hint {
+  margin: 22px 0 10px;
+  font-family: var(--ui);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+.record-scroll {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 16px;
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+}
+.record-scroll:focus-visible { outline-offset: 6px; }
+.record-card {
+  flex: 0 0 min(78vw, 560px);
+  margin: 0;
+  scroll-snap-align: start;
+}
+.record-card figcaption {
+  margin-top: 8px;
+  font-family: var(--ui);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+
 .tribute {
   display: block;
   max-width: 44rem;
