@@ -158,12 +158,4 @@
   }
   bindSpheres(document);
   document.addEventListener("spheres:ready", () => bindSpheres(document));
-
-  const views = document.getElementById("viewCount");
-  if (views) {
-    fetch("https://countapi.mileshilliard.com/api/v1/hit/gptworks-main")
-      .then((response) => response.json())
-      .then((data) => { views.textContent = data.value || "0"; })
-      .catch(() => { views.textContent = "—"; });
-  }
 })();

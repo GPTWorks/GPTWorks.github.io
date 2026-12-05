@@ -330,6 +330,7 @@ h2 {
   margin: 0 0 18px;
 }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.hero-copy .actions + .lede { margin-top: 22px; }
 
 .button {
   display: inline-flex;
