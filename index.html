@@ -75,36 +75,55 @@
           height="900"
           alt="Three years and 9.4 million words. Also 1,788 chats, 49.8 thousand messages, and 240 plus hours. Words by year: about 3 thousand in 2023, 2.75 million in 2024, a peak of 3.42 million in 2025, and 3.26 million in 2026 so far.">
       </figure>
-      <p class="record-hint reveal">Scroll sideways for each count.</p>
-      <div class="record-scroll reveal" tabindex="0" aria-label="Seven stat cards. Scroll sideways.">
-        <figure class="record-card">
-          <img src="images/journey/01-words.webp" width="1200" height="675" alt="9.4 million words. The exact count is 9,431,674." loading="lazy">
-          <figcaption>Words</figcaption>
-        </figure>
-        <figure class="record-card">
-          <img src="images/journey/02-chats.webp" width="1200" height="675" alt="1,788 chats since November 7, 2023." loading="lazy">
-          <figcaption>Chats</figcaption>
-        </figure>
-        <figure class="record-card">
-          <img src="images/journey/03-messages.webp" width="1200" height="675" alt="49.8 thousand messages. The exact count is 49,806." loading="lazy">
-          <figcaption>Messages</figcaption>
-        </figure>
-        <figure class="record-card">
-          <img src="images/journey/04-hours.webp" width="1200" height="675" alt="240 plus hours, 14,493 minutes." loading="lazy">
-          <figcaption>Hours</figcaption>
-        </figure>
-        <figure class="record-card">
-          <img src="images/journey/05-characters.webp" width="1200" height="675" alt="61.5 million characters. The exact count is 61,530,566." loading="lazy">
-          <figcaption>Characters</figcaption>
-        </figure>
-        <figure class="record-card">
-          <img src="images/journey/06-exchanges.webp" width="1200" height="675" alt="24 thousand exchanges. The exact count is 24,046." loading="lazy">
-          <figcaption>Exchanges</figcaption>
-        </figure>
-        <figure class="record-card">
-          <img src="images/journey/07-growth.webp" width="1200" height="675" alt="Words by year: about 3 thousand in 2023, 2.75 million in 2024, a peak of 3.42 million in 2025, and 3.26 million in 2026 so far." loading="lazy">
-          <figcaption>Growth</figcaption>
-        </figure>
+      <div class="record-turnstile reveal" data-record-turnstile>
+        <p class="record-hint">Use the arrows for each count.</p>
+        <div class="record-stage">
+          <button type="button" class="record-nav record-nav-prev" data-record-prev aria-label="Previous count">
+            <span aria-hidden="true">‹</span>
+          </button>
+          <div
+            class="record-viewport"
+            data-record-viewport
+            tabindex="0"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Seven stat cards">
+            <div class="record-track" data-record-track>
+              <figure class="record-card is-active" data-record-card data-label="Words">
+                <img src="images/journey/01-words.webp" width="1200" height="675" alt="9.4 million words. The exact count is 9,431,674.">
+                <figcaption>Words</figcaption>
+              </figure>
+              <figure class="record-card" data-record-card data-label="Chats">
+                <img src="images/journey/02-chats.webp" width="1200" height="675" alt="1,788 chats since November 7, 2023." loading="lazy">
+                <figcaption>Chats</figcaption>
+              </figure>
+              <figure class="record-card" data-record-card data-label="Messages">
+                <img src="images/journey/03-messages.webp" width="1200" height="675" alt="49.8 thousand messages. The exact count is 49,806." loading="lazy">
+                <figcaption>Messages</figcaption>
+              </figure>
+              <figure class="record-card" data-record-card data-label="Hours">
+                <img src="images/journey/04-hours.webp" width="1200" height="675" alt="240 plus hours, 14,493 minutes." loading="lazy">
+                <figcaption>Hours</figcaption>
+              </figure>
+              <figure class="record-card" data-record-card data-label="Characters">
+                <img src="images/journey/05-characters.webp" width="1200" height="675" alt="61.5 million characters. The exact count is 61,530,566." loading="lazy">
+                <figcaption>Characters</figcaption>
+              </figure>
+              <figure class="record-card" data-record-card data-label="Exchanges">
+                <img src="images/journey/06-exchanges.webp" width="1200" height="675" alt="24 thousand exchanges. The exact count is 24,046." loading="lazy">
+                <figcaption>Exchanges</figcaption>
+              </figure>
+              <figure class="record-card" data-record-card data-label="Growth">
+                <img src="images/journey/07-growth.webp" width="1200" height="675" alt="Words by year: about 3 thousand in 2023, 2.75 million in 2024, a peak of 3.42 million in 2025, and 3.26 million in 2026 so far." loading="lazy">
+                <figcaption>Growth</figcaption>
+              </figure>
+            </div>
+          </div>
+          <button type="button" class="record-nav record-nav-next" data-record-next aria-label="Next count">
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
+        <p class="record-status" data-record-status aria-live="polite">1 / 7 · Words</p>
       </div>
     </section>
 

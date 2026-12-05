@@ -158,4 +158,104 @@
   }
   bindSpheres(document);
   document.addEventListener("spheres:ready", () => bindSpheres(document));
+
+  // Record section turnstile: one large card in view, arrows step through the rest.
+  document.querySelectorAll("[data-record-turnstile]").forEach((root) => {
+    const track = root.querySelector("[data-record-track]");
+    const viewport = root.querySelector("[data-record-viewport]");
+    const cards = Array.from(root.querySelectorAll("[data-record-card]"));
+    const prevBtn = root.querySelector("[data-record-prev]");
+    const nextBtn = root.querySelector("[data-record-next]");
+    const status = root.querySelector("[data-record-status]");
+    if (!track || !viewport || !cards.length) return;
+
+    let index = Math.max(0, cards.findIndex((card) => card.classList.contains("is-active")));
+    if (index < 0) index = 0;
+    let dragX = null;
+    let dragDelta = 0;
+
+    function labelFor(card) {
+      return card.getAttribute("data-label") || (card.querySelector("figcaption") || {}).textContent || "";
+    }
+
+    function update() {
+      cards.forEach((card, i) => {
+        card.classList.toggle("is-active", i === index);
+        card.classList.toggle("is-near", Math.abs(i - index) === 1);
+        card.setAttribute("aria-hidden", i === index ? "false" : "true");
+      });
+      if (prevBtn) prevBtn.disabled = index === 0;
+      if (nextBtn) nextBtn.disabled = index === cards.length - 1;
+      if (status) {
+        status.textContent = (index + 1) + " / " + cards.length + " · " + labelFor(cards[index]);
+      }
+
+      const active = cards[index];
+      const viewportWidth = viewport.clientWidth;
+      const cardWidth = active.offsetWidth;
+      const offsetLeft = active.offsetLeft;
+      const x = Math.round((viewportWidth - cardWidth) / 2 - offsetLeft);
+      track.style.transform = "translate3d(" + x + "px, 0, 0)";
+    }
+
+    function go(next) {
+      const clamped = Math.max(0, Math.min(cards.length - 1, next));
+      if (clamped === index) return;
+      index = clamped;
+      update();
+    }
+
+    if (prevBtn) prevBtn.addEventListener("click", () => go(index - 1));
+    if (nextBtn) nextBtn.addEventListener("click", () => go(index + 1));
+
+    viewport.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        go(index - 1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        go(index + 1);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        go(0);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        go(cards.length - 1);
+      }
+    });
+
+    viewport.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      dragX = event.clientX;
+      dragDelta = 0;
+      viewport.setPointerCapture(event.pointerId);
+    });
+    viewport.addEventListener("pointermove", (event) => {
+      if (dragX == null) return;
+      dragDelta = event.clientX - dragX;
+    });
+    function endDrag(event) {
+      if (dragX == null) return;
+      const threshold = Math.min(72, viewport.clientWidth * 0.16);
+      if (dragDelta <= -threshold) go(index + 1);
+      else if (dragDelta >= threshold) go(index - 1);
+      dragX = null;
+      dragDelta = 0;
+      if (viewport.hasPointerCapture(event.pointerId)) {
+        viewport.releasePointerCapture(event.pointerId);
+      }
+    }
+    viewport.addEventListener("pointerup", endDrag);
+    viewport.addEventListener("pointercancel", endDrag);
+
+    cards.forEach((card) => {
+      const img = card.querySelector("img");
+      if (img && !img.complete) img.addEventListener("load", update, { once: true });
+    });
+    window.addEventListener("resize", update);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(update).catch(() => update());
+    }
+    requestAnimationFrame(update);
+  });
 })();

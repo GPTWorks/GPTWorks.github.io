@@ -378,35 +378,141 @@ section[id] { scroll-margin-top: 84px; }
   border-radius: var(--glass-radius);
   background: #07010f;
 }
+.record-turnstile { margin-top: 8px; max-width: 100%; }
 .record-hint {
-  margin: 22px 0 10px;
+  margin: 22px 0 14px;
   font-family: var(--ui);
   font-size: 0.78rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--quiet);
 }
-.record-scroll {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 4px 2px 16px;
-  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+.record-stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
 }
-.record-scroll:focus-visible { outline-offset: 6px; }
+.record-viewport {
+  --record-gap: 18px;
+  --record-card-size: min(86vw, 780px);
+  --record-card-size: min(92cqi, 780px);
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 0 8px;
+  outline-offset: 6px;
+  touch-action: pan-y;
+  container-type: inline-size;
+  container-name: record;
+}
+.record-track {
+  display: flex;
+  align-items: center;
+  gap: var(--record-gap);
+  width: max-content;
+  will-change: transform;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
 .record-card {
-  flex: 0 0 min(78vw, 560px);
+  flex: 0 0 var(--record-card-size);
+  width: var(--record-card-size);
   margin: 0;
-  scroll-snap-align: start;
+  transform: scale(0.74);
+  opacity: 0.38;
+  filter: saturate(0.8) brightness(0.86);
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease,
+    filter 0.45s ease;
+  transform-origin: center center;
+}
+.record-card.is-active {
+  transform: scale(1);
+  opacity: 1;
+  filter: none;
+  z-index: 1;
+}
+.record-card.is-near {
+  transform: scale(0.82);
+  opacity: 0.58;
+  filter: saturate(0.9) brightness(0.92);
 }
 .record-card figcaption {
-  margin-top: 8px;
+  margin-top: 10px;
   font-family: var(--ui);
   font-size: 0.75rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--quiet);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.record-card.is-active figcaption { opacity: 1; }
+.record-nav {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  font-size: 1.55rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+}
+.record-nav:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+}
+.record-nav:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+.record-status {
+  margin: 14px 0 0;
+  font-family: var(--ui);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--quiet);
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .record-stage {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "viewport viewport"
+      "prev next";
+    justify-items: center;
+    gap: 12px;
+  }
+  .record-viewport {
+    grid-area: viewport;
+    --record-gap: 12px;
+    --record-card-size: min(92vw, 560px);
+    --record-card-size: min(96cqi, 560px);
+  }
+  .record-nav {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 1.4rem;
+  }
+  .record-nav-prev { grid-area: prev; justify-self: end; }
+  .record-nav-next { grid-area: next; justify-self: start; }
+  .record-card { transform: scale(0.8); }
+  .record-card.is-near { transform: scale(0.88); }
+  .record-card.is-active { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .record-track,
+  .record-card,
+  .record-card figcaption { transition: none; }
 }
 
 .tribute {
