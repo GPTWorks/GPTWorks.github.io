@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Score My Landlord | GPTWorks</title>
-  <meta name="description" content="Score a past landlord in South Carolina by the property address you rented. Greenville County reviews post first. We never contact landlords.">
+  <meta name="description" content="Score a past landlord in South Carolina by the property address you rented. Reviews are emailed for curation and are not public yet. We never contact landlords.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,460;9..144,560&family=Josefin+Sans:wght@300;400;500;600&display=swap">
@@ -56,7 +56,7 @@
     <p class="kicker">For renters · past landlords only</p>
     <h1>Score My Landlord</h1>
     <p class="lede">Leave a review of a landlord you had in the past. Enter the property address you rented, answer a few experience questions, and we calculate a landlord score. This is not a rating of the rental unit itself.</p>
-    <p class="meta">Views: <span id="viewCount">…</span> · Greenville County, SC posts first · Part of the <a href="renter-starter-pack.html">Renter Starter Pack</a></p>
+    <p class="meta">Views: <span id="viewCount">…</span> · Reviews emailed for curation · Not public yet · Part of the <a href="renter-starter-pack.html">Renter Starter Pack</a></p>
 
     <section class="panel">
       <h2>Before you start</h2>
@@ -65,9 +65,9 @@
       </div>
       <ul class="list">
         <li>You only need the address of the place you rented and your experience with that landlord.</li>
-        <li>Right now, scores are posted publicly for <strong>Greenville County, SC</strong> properties.</li>
-        <li>If your address is elsewhere in South Carolina, still submit. We keep the review and will post that county when enough reviews arrive.</li>
-        <li>Anyone can submit. We store reviews in our database. We do not share your information with anyone, and we never contact a landlord because of a review.</li>
+        <li>There is <strong>no public review board yet</strong>. Submissions go to the GPTWorks inbox for later curation.</li>
+        <li>Greenville County, SC is the first county we plan to publish when a public list is ready. Other South Carolina counties are welcome too — we keep those for when enough reviews arrive.</li>
+        <li>Anyone can submit. We do not share your information with anyone, and we never contact a landlord because of a review.</li>
       </ul>
     </section>
 
@@ -176,7 +176,7 @@
 
         <input type="hidden" name="_subject" value="Score My Landlord review">
         <input type="hidden" name="calculatedScore" id="calculatedScore" value="3.0">
-        <input type="hidden" name="publishStatus" id="publishStatus" value="">
+        <input type="hidden" name="curationNote" id="curationNote" value="">
         <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 
         <div class="actions">
@@ -189,7 +189,7 @@
     <section class="panel">
       <h2>Privacy</h2>
       <ul class="list">
-        <li>We keep submitted reviews in our database so Greenville County (and later other SC counties) can be shown fairly.</li>
+        <li>Submitted reviews are emailed to GPTWorks for curation. They are not shown on a public board yet.</li>
         <li>We do not sell or share your information with anyone for any reason.</li>
         <li>We do not contact landlords for or because of anyone’s review.</li>
         <li>Renters answer the questions; GPTWorks calculates the score.</li>
@@ -218,7 +218,7 @@
     const form = document.getElementById("reviewForm");
     const liveScore = document.getElementById("liveScore");
     const calculatedScore = document.getElementById("calculatedScore");
-    const publishStatus = document.getElementById("publishStatus");
+    const curationNote = document.getElementById("curationNote");
     const county = document.getElementById("county");
     const countyNote = document.getElementById("countyNote");
     const formStatus = document.getElementById("formStatus");
@@ -243,16 +243,16 @@
       const value = county.value;
       if (!value) {
         countyNote.hidden = true;
-        publishStatus.value = "";
+        curationNote.value = "";
         return;
       }
       countyNote.hidden = false;
       if (value === "Greenville") {
-        countyNote.textContent = "Greenville County reviews can appear on the site as we publish them.";
-        publishStatus.value = "eligible-greenville";
+        countyNote.textContent = "Greenville County is first in line for a future public list. Your review is emailed for curation and is not posted yet.";
+        curationNote.value = "greenville-queued-for-curation";
       } else {
-        countyNote.textContent = "Thanks — we will keep this review. It will not show on the site until there are enough reviews to open another South Carolina county.";
-        publishStatus.value = "held-until-county-opens";
+        countyNote.textContent = "Thanks — your review is emailed for curation. Other South Carolina counties will wait until there are enough reviews to open a public list.";
+        curationNote.value = "other-county-queued-for-curation";
       }
     }
 
@@ -279,13 +279,10 @@
           body
         });
         if (!response.ok) throw new Error("submit failed");
-        const greenville = county.value === "Greenville";
         form.reset();
         refreshScore();
         refreshCountyNote();
-        formStatus.textContent = greenville
-          ? "Review received. Your calculated score was saved for Greenville County posting."
-          : "Review received. It is saved and will stay held until another South Carolina county has enough reviews to open.";
+        formStatus.textContent = "Review received by email for curation. It is not public yet. Thank you.";
       } catch {
         formStatus.textContent = "Could not reach the review inbox from this browser. Email gptworks1@gmail.com with your address, county, and scores, or try again later.";
       }
