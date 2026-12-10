@@ -77,3 +77,34 @@ describe('MotionStore', () => {
     assert.deepEqual([...api.listCases()], []);
   });
 });
+
+describe('motions under a case', () => {
+  it('keeps two motions on the same case without overwriting', () => {
+    const api = store();
+    api.createCase({ plaintiff: 'A' });
+    const first = api.createMotion('id-1', { typeId: 'compel', title: 'Motion to Compel', status: 'draft' });
+    const second = api.createMotion('id-1', { typeId: 'continuance', title: 'Motion for Continuance', status: 'draft' });
+    assert.equal(first.id, 'id-2');
+    assert.equal(second.id, 'id-3');
+    const listed = api.listMotions('id-1');
+    assert.equal(listed.length, 2);
+    assert.equal(listed[0].title, 'Motion for Continuance');
+    assert.equal(listed[1].title, 'Motion to Compel');
+    assert.equal(api.getMotion('id-1', first.id).typeId, 'compel');
+  });
+
+  it('records date, title, and status for the case list', () => {
+    const api = store();
+    api.createCase({ plaintiff: 'A' });
+    const motion = api.createMotion('id-1', {
+      typeId: 'rule-59e-52b',
+      title: 'Motion to Alter or Amend',
+      reliefSentence: 'Alter the order entered March 1, 2026.',
+      status: 'draft',
+    });
+    assert.equal(motion.created, '2026-12-10T12:00:00.000Z');
+    assert.equal(motion.title, 'Motion to Alter or Amend');
+    assert.equal(motion.status, 'draft');
+    assert.equal(motion.reliefSentence, 'Alter the order entered March 1, 2026.');
+  });
+});
