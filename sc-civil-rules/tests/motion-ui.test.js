@@ -56,22 +56,37 @@ describe('MotionUi', () => {
     assert.equal(state.question.kind, 'short');
   });
 
-  it('skips fields already on the case and reaches preview when the checklist is complete', () => {
+  it('skips caption and counsel already on the case, not a prior motion body answer', () => {
     const { ui, store } = session();
-    const filled = {
+    const caption = {
       plaintiff: 'Jane Doe', defendant: 'John Roe', caseNumber: '2024-CP-23-01234',
       movingParty: 'Jane Doe', opposingParty: 'John Roe', counselName: 'Pat Lee',
       counselBarNumber: '12345', counselAddress: '1 Main St', counselEmail: 'pat@example.com',
       counselPhone: '864-555-0100', opposingCounselName: 'Alex Kim',
-      discoveryVehicle: 'interrogatories', discoveryServedDate: '2026-01-06',
-      discoveryResponseDueDate: '2026-02-05', oralConferenceHeld: true,
-      conferenceDate: '2026-02-10', conferenceResult: 'no privilege log',
-      requestedRelief: 'serve complete answers', notSeekingDayOfHearingResolution: true,
-      servedPersons: 'Alex Kim', serviceMethod: 'email', certificateOfServiceDate: '2026-02-12',
+      discoveryResponseDueDate: '2026-02-05',
     };
-    ui.dispatch({ type: 'CREATE_CASE', fields: filled });
+    ui.dispatch({ type: 'CREATE_CASE', fields: caption });
     ui.dispatch({ type: 'START_MOTION', typeId: 'compel', reliefSentence: 'Compel answers.' });
-    const state = ui.getState();
+    let state = ui.getState();
+    assert.equal(state.view, 'question');
+    assert.equal(state.question.id, 'servedPersons');
+
+    const answers = {
+      discoveryVehicle: { value: 'interrogatories' },
+      discoveryServedDate: { value: '2026-01-06' },
+      discoveryResponseDueDate: { value: '2026-02-05' },
+      oralConferenceHeld: { value: true },
+      conferenceDate: { value: '2026-02-10' },
+      conferenceResult: { value: 'no privilege log' },
+      requestedRelief: { value: 'serve complete answers' },
+      notSeekingDayOfHearingResolution: { value: true },
+      servedPersons: { value: 'Alex Kim' },
+      serviceMethod: { value: 'email' },
+      certificateOfServiceDate: { value: '2026-02-12' },
+    };
+    store.updateMotion('id-1', 'id-2', { answers: answers, status: 'ready' });
+    ui.dispatch({ type: 'SELECT_MOTION', motionId: 'id-2' });
+    state = ui.getState();
     assert.equal(state.view, 'preview');
     assert.match(state.preview.title, /MOTION TO COMPEL/);
     assert.equal(store.getMotion('id-1', 'id-2').status, 'ready');

@@ -35,7 +35,12 @@
           view: 'question',
           activeCaseId: caseRecord.id,
           activeMotionId: motion.id,
-          question: { id: next.id, label: next.item.label, kind: next.item.kind },
+          question: {
+            id: next.id,
+            label: next.item.label,
+            kind: next.item.kind,
+            required: next.item.required !== false,
+          },
           evaluated: evaluated,
           deadlines: deadlines,
           preview: null,

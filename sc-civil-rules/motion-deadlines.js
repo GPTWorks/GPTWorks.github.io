@@ -29,7 +29,19 @@
 
   function holidaySet(year) {
     const set = {};
-    function add(date) { set[formatYmd(date)] = true; }
+    function add(date) {
+      set[formatYmd(date)] = true;
+      const day = date.getUTCDay();
+      if (day === 6) {
+        const friday = new Date(date.getTime());
+        friday.setUTCDate(friday.getUTCDate() - 1);
+        set[formatYmd(friday)] = true;
+      } else if (day === 0) {
+        const monday = new Date(date.getTime());
+        monday.setUTCDate(monday.getUTCDate() + 1);
+        set[formatYmd(monday)] = true;
+      }
+    }
     add(new Date(Date.UTC(year, 0, 1)));
     add(nthWeekday(year, 0, 1, 3));
     add(nthWeekday(year, 1, 1, 3));
@@ -39,8 +51,14 @@
     add(new Date(Date.UTC(year, 6, 4)));
     add(nthWeekday(year, 8, 1, 1));
     add(new Date(Date.UTC(year, 10, 11)));
-    add(nthWeekday(year, 10, 4, 4));
+    const thanksgiving = nthWeekday(year, 10, 4, 4);
+    add(thanksgiving);
+    const fridayAfter = new Date(thanksgiving.getTime());
+    fridayAfter.setUTCDate(fridayAfter.getUTCDate() + 1);
+    add(fridayAfter);
+    add(new Date(Date.UTC(year, 11, 24)));
     add(new Date(Date.UTC(year, 11, 25)));
+    add(new Date(Date.UTC(year, 11, 26)));
     return set;
   }
 

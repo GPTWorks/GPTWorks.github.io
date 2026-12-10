@@ -8,24 +8,42 @@
     return false;
   }
 
+  function reuseFromCase(item) {
+    return item.section === 'caption' || item.section === 'counsel';
+  }
+
+  function oralConferenceHeldValue(answers) {
+    const fromPrompt = answers && answers.oralConferenceHeld;
+    if (fromPrompt && isFilled(fromPrompt.value)) return fromPrompt.value;
+    return null;
+  }
+
   function evaluate(items, fields, answers) {
     fields = fields || {};
     answers = answers || {};
+    const held = oralConferenceHeldValue(answers);
     return items.map(function (item) {
+      if ((item.id === 'conferenceDate' || item.id === 'conferenceResult') && held === false) {
+        return { id: item.id, status: 'present', value: null, source: null, item: item };
+      }
       const fromPrompt = answers[item.id];
       if (fromPrompt && isFilled(fromPrompt.value)) {
         return { id: item.id, status: 'present', value: fromPrompt.value, source: 'prompt', item: item };
       }
-      const fromCase = fields[item.caseField];
-      if (isFilled(fromCase)) {
-        return { id: item.id, status: 'present', value: fromCase, source: 'case', item: item };
+      if (reuseFromCase(item)) {
+        const fromCase = fields[item.caseField];
+        if (isFilled(fromCase)) {
+          return { id: item.id, status: 'present', value: fromCase, source: 'case', item: item };
+        }
       }
       return { id: item.id, status: 'missing', value: null, source: null, item: item };
     });
   }
 
   function nextMissing(evaluated) {
-    return evaluated.find(function (row) { return row.status === 'missing'; }) || null;
+    return evaluated.find(function (row) {
+      return row.status === 'missing' && row.item.required !== false;
+    }) || null;
   }
 
   function motionStatus(evaluated) {

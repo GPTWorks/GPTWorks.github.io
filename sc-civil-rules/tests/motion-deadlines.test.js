@@ -40,4 +40,18 @@ describe('MotionDeadlines', () => {
     assert.equal(reply.date, null);
     assert.match(reply.note, /oppositionServedDate/);
   });
+
+  it('treats Christmas Eve, the day after Christmas, and the Friday after Thanksgiving as holidays', () => {
+    assert.equal(MotionDeadlines.isNonBusiness(new Date(Date.UTC(2026, 10, 27))), true);
+    assert.equal(MotionDeadlines.isNonBusiness(new Date(Date.UTC(2026, 11, 24))), true);
+    assert.equal(MotionDeadlines.isNonBusiness(new Date(Date.UTC(2026, 11, 26))), true);
+  });
+
+  it('observes a Sunday Independence Day on Monday without moving the March 2026 pins', () => {
+    assert.equal(MotionDeadlines.addPeriod('2026-03-02', { days: 10, countMethod: 'calendar' }), '2026-03-12');
+    assert.equal(
+      MotionDeadlines.addPeriod('2021-07-02', { days: 1, countMethod: 'calendar' }),
+      '2021-07-06'
+    );
+  });
 });

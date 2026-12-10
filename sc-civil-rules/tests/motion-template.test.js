@@ -36,13 +36,21 @@ const fields = {
   certificateOfServiceDate: '2026-02-12',
 };
 
+function answersFrom(record) {
+  const answers = {};
+  Object.keys(record).forEach((key) => {
+    answers[key] = { value: record[key] };
+  });
+  return answers;
+}
+
 describe('MotionTemplate', () => {
   it('fills numbered paragraphs from the compel checklist without adding extra sentences', () => {
     const doc = MotionTemplate.build(compel, { fields: fields }, {
       typeId: 'compel',
       title: 'MOTION TO COMPEL',
       reliefSentence: 'Compel answers to the first set of interrogatories.',
-      answers: {},
+      answers: answersFrom(fields),
     }, MotionCaption);
     assert.deepEqual(doc.captionLines[0], 'STATE OF SOUTH CAROLINA');
     assert.equal(doc.captionLines[1], 'COUNTY OF GREENVILLE');
@@ -55,6 +63,22 @@ describe('MotionTemplate', () => {
     assert.match(doc.certificate, /Alex Kim/);
     assert.match(doc.certificate, /e-file and email/);
     assert.equal(doc.paragraphs.some((p) => /therefore, the Court should find/i.test(p.text)), false);
+    assert.match(doc.paragraphs.map((p) => p.text).join('\n'), /January 6, 2026/);
+    assert.equal(doc.paragraphs.some((p) => /2026-01-06/.test(p.text)), false);
+  });
+
+  it('does not describe a conference that was not held', () => {
+    const noConference = Object.assign({}, fields, { oralConferenceHeld: false });
+    const doc = MotionTemplate.build(compel, { fields: noConference }, {
+      typeId: 'compel',
+      title: 'MOTION TO COMPEL',
+      reliefSentence: '',
+      answers: answersFrom(noConference),
+    }, MotionCaption);
+    const body = doc.paragraphs.map((p) => p.text).join('\n');
+    assert.match(body, /not conferred orally or in person/);
+    assert.equal(/That conference took place/.test(body), false);
+    assert.equal(/conference did not resolve/.test(body), false);
   });
 
   it('substitutes only {{field}} placeholders', () => {

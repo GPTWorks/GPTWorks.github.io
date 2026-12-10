@@ -10,22 +10,40 @@
     }).trim();
   }
 
-  function varsFrom(caseRecord, motion) {
-    const vars = Object.assign({}, caseRecord.fields);
-    const answers = motion.answers || {};
-    Object.keys(answers).forEach(function (id) {
-      if (answers[id] && answers[id].value !== undefined) vars[id] = answers[id].value;
+  function varsFrom(caseRecord, motion, checklist) {
+    const fields = (caseRecord && caseRecord.fields) || {};
+    const answers = (motion && motion.answers) || {};
+    const vars = {};
+    (checklist.items || []).forEach(function (item) {
+      const fromPrompt = answers[item.id];
+      if (fromPrompt && fromPrompt.value !== undefined) {
+        vars[item.caseField] = fromPrompt.value;
+        vars[item.id] = fromPrompt.value;
+        return;
+      }
+      if (item.section === 'caption' || item.section === 'counsel') {
+        vars[item.caseField] = fields[item.caseField];
+      }
     });
     return vars;
   }
 
   function paragraphFor(item, vars) {
-    if (item.kind === 'yesno') {
-      if (vars[item.caseField] === true) return fillTemplate(item.paragraphWhenTrue, vars);
-      if (vars[item.caseField] === false) return fillTemplate(item.paragraphWhenFalse, vars);
+    if ((item.id === 'conferenceDate' || item.id === 'conferenceResult') && vars.oralConferenceHeld !== true) {
       return '';
     }
-    return fillTemplate(item.paragraphTemplate, vars);
+    const local = Object.assign({}, vars);
+    Object.keys(local).forEach(function (key) {
+      if (typeof local[key] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(local[key])) {
+        local[key] = formatDate(local[key]);
+      }
+    });
+    if (item.kind === 'yesno') {
+      if (local[item.caseField] === true) return fillTemplate(item.paragraphWhenTrue, local);
+      if (local[item.caseField] === false) return fillTemplate(item.paragraphWhenFalse, local);
+      return '';
+    }
+    return fillTemplate(item.paragraphTemplate, local);
   }
 
   function formatDate(ymd) {
@@ -36,7 +54,7 @@
   }
 
   function build(checklist, caseRecord, motion, captionApi) {
-    const vars = varsFrom(caseRecord, motion);
+    const vars = varsFrom(caseRecord, motion, checklist);
     const paragraphs = [];
     let n = 1;
     checklist.items.forEach(function (item) {

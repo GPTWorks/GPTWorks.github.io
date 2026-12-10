@@ -67,8 +67,8 @@
         $('#question-date').hidden = kind !== 'date';
         $('#question-yesno').hidden = kind !== 'yesno';
         $('#question-submit').hidden = kind === 'yesno';
-        $('#question-short').required = kind === 'short';
-        $('#question-date').required = kind === 'date';
+        $('#question-short').required = kind === 'short' && state.question.required !== false;
+        $('#question-date').required = kind === 'date' && state.question.required !== false;
       } else {
         lastQuestionId = null;
       }
