@@ -36,6 +36,8 @@
       },
     });
 
+    let lastQuestionId = null;
+
     function paint() {
       const state = ui.getState();
       $('#motion-notice').textContent = state.notice || '';
@@ -54,6 +56,11 @@
       qForm.hidden = state.view !== 'question';
       preview.hidden = state.view !== 'preview';
       if (state.view === 'question') {
+        if (state.question.id !== lastQuestionId) {
+          $('#question-short').value = '';
+          $('#question-date').value = '';
+          lastQuestionId = state.question.id;
+        }
         $('#question-label').textContent = state.question.label;
         const kind = state.question.kind;
         $('#question-short').hidden = kind !== 'short';
@@ -62,61 +69,85 @@
         $('#question-submit').hidden = kind === 'yesno';
         $('#question-short').required = kind === 'short';
         $('#question-date').required = kind === 'date';
+      } else {
+        lastQuestionId = null;
       }
       if (state.view === 'preview' && state.preview) {
         $('#preview-text').textContent = MotionExport.toPlainText(state.preview);
       }
-      $('#checklist-status').innerHTML = (state.evaluated || []).map((row) => `<li class="status-${row.status}"><strong>${row.status === 'present' ? 'Present' : 'Missing'}</strong> — ${escape(row.item.label)}</li>`).join('');
-      $('#deadline-list').innerHTML = (state.deadlines || []).map((row) => `<li><strong>${escape(row.label)}</strong><br>${row.date ? escape(row.date) : escape(row.note || '')}</li>`).join('');
+      const showLists = state.view === 'question' || state.view === 'preview';
+      $('#checklist-status').innerHTML = showLists
+        ? (state.evaluated || []).map((row) => `<li class="status-${row.status}"><strong>${row.status === 'present' ? 'Present' : 'Missing'}</strong> — ${escape(row.item.label)}</li>`).join('')
+        : '';
+      $('#deadline-list').innerHTML = showLists
+        ? (state.deadlines || []).map((row) => `<li><strong>${escape(row.label)}</strong><br>${row.date ? escape(row.date) : escape(row.note || '')}</li>`).join('')
+        : '';
+    }
+
+    function dispatchAndPaint(event) {
+      let failure = null;
+      try {
+        ui.dispatch(event);
+      } catch (error) {
+        failure = error;
+      }
+      paint();
+      if (failure) $('#motion-error').textContent = failure.message;
     }
 
     $('#case-form').onsubmit = (event) => {
       event.preventDefault();
-      ui.dispatch({
+      dispatchAndPaint({
         type: 'CREATE_CASE',
         fields: {
           plaintiff: $('#field-plaintiff').value,
           defendant: $('#field-defendant').value,
           caseNumber: $('#field-caseNumber').value,
-          movingParty: $('#field-plaintiff').value,
-          opposingParty: $('#field-defendant').value,
         },
       });
-      paint();
     };
     $('#case-list').onclick = (event) => {
       const id = event.target.closest('[data-select-case]')?.dataset.selectCase;
       if (!id) return;
-      ui.dispatch({ type: 'SELECT_CASE', caseId: id });
-      paint();
+      dispatchAndPaint({ type: 'SELECT_CASE', caseId: id });
     };
     $('#start-form').onsubmit = (event) => {
       event.preventDefault();
-      ui.dispatch({
+      dispatchAndPaint({
         type: 'START_MOTION',
         typeId: $('#motion-type').value,
         reliefSentence: $('#relief-sentence').value,
       });
-      paint();
     };
     $('#motion-list').onclick = (event) => {
       const id = event.target.closest('[data-select-motion]')?.dataset.selectMotion;
       if (!id) return;
-      ui.dispatch({ type: 'SELECT_MOTION', motionId: id });
-      paint();
+      dispatchAndPaint({ type: 'SELECT_MOTION', motionId: id });
     };
     $('#question-form').onsubmit = (event) => {
       event.preventDefault();
       const kind = ui.getState().question.kind;
       if (kind === 'yesno') return;
       const value = kind === 'date' ? $('#question-date').value : $('#question-short').value;
-      ui.dispatch({ type: 'ANSWER', value });
-      $('#question-short').value = '';
-      $('#question-date').value = '';
+      let failure = null;
+      try {
+        ui.dispatch({ type: 'ANSWER', value });
+      } catch (error) {
+        failure = error;
+      }
+      if (!failure) {
+        $('#question-short').value = '';
+        $('#question-date').value = '';
+      }
       paint();
+      if (failure) $('#motion-error').textContent = failure.message;
     };
-    $('#question-yes').onclick = () => { ui.dispatch({ type: 'ANSWER', value: true }); paint(); };
-    $('#question-no').onclick = () => { ui.dispatch({ type: 'ANSWER', value: false }); paint(); };
+    $('#question-yes').onclick = () => {
+      dispatchAndPaint({ type: 'ANSWER', value: true });
+    };
+    $('#question-no').onclick = () => {
+      dispatchAndPaint({ type: 'ANSWER', value: false });
+    };
     $('#export-txt').onclick = () => {
       const doc = ui.getState().preview;
       if (!doc) return;
@@ -130,9 +161,24 @@
     $('#export-pdf').onclick = () => {
       const doc = ui.getState().preview;
       if (!doc) return;
-      MotionPdf.download(MotionExport.toPrintable(doc), window.jspdf.jsPDF);
-      ui.dispatch({ type: 'MARK_EXPORTED' });
+      let failure = null;
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          throw new Error('PDF library did not load. Markdown and plain text downloads still work.');
+        }
+        MotionPdf.download(MotionExport.toPrintable(doc), window.jspdf.jsPDF);
+      } catch (error) {
+        failure = error;
+      }
+      if (!failure) {
+        try {
+          ui.dispatch({ type: 'MARK_EXPORTED' });
+        } catch (error) {
+          failure = error;
+        }
+      }
       paint();
+      if (failure) $('#motion-error').textContent = failure.message;
     };
     paint();
   }

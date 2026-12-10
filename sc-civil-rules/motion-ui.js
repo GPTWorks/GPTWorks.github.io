@@ -68,6 +68,8 @@
             activeCaseId: record.id,
             activeMotionId: null,
             question: null,
+            evaluated: [],
+            deadlines: [],
             preview: null,
             notice: 'Case saved in this browser.',
           });
@@ -80,7 +82,10 @@
             activeCaseId: event.caseId,
             activeMotionId: null,
             question: null,
+            evaluated: [],
+            deadlines: [],
             preview: null,
+            notice: '',
           });
           return;
         }
@@ -94,7 +99,15 @@
           try {
             checklist = checklistFor(event.typeId);
           } catch (err) {
-            state = Object.assign({}, state, { view: 'cases', error: err.message, activeMotionId: null });
+            state = Object.assign({}, state, {
+              view: 'cases',
+              error: err.message,
+              activeMotionId: null,
+              question: null,
+              evaluated: [],
+              deadlines: [],
+              preview: null,
+            });
             return;
           }
           const motion = store.createMotion(active.id, {

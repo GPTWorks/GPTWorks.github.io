@@ -85,4 +85,61 @@ describe('MotionUi', () => {
     assert.match(ui.getState().error, /Unknown motion type/);
     assert.equal(ui.getState().view, 'cases');
   });
+
+  it('clears the checklist and deadlines when a case switch leaves the question', () => {
+    const { ui } = session();
+    ui.dispatch({ type: 'CREATE_CASE', fields: { plaintiff: 'Ada' } });
+    const firstId = ui.getState().activeCaseId;
+    ui.dispatch({ type: 'START_MOTION', typeId: 'compel', reliefSentence: '' });
+    assert.equal(ui.getState().view, 'question');
+    assert.ok(ui.getState().evaluated.length > 0);
+    assert.ok(ui.getState().deadlines.length > 0);
+    ui.dispatch({ type: 'MARK_EXPORTED' });
+    assert.equal(ui.getState().notice, 'PDF saved on this device.');
+
+    ui.dispatch({ type: 'SELECT_CASE', caseId: firstId });
+    const selected = ui.getState();
+    assert.equal(selected.view, 'cases');
+    assert.ok(Array.isArray(selected.evaluated));
+    assert.equal(selected.evaluated.length, 0);
+    assert.ok(Array.isArray(selected.deadlines));
+    assert.equal(selected.deadlines.length, 0);
+    assert.equal(selected.question, null);
+    assert.equal(selected.preview, null);
+    assert.equal(selected.notice, '');
+
+    ui.dispatch({ type: 'START_MOTION', typeId: 'compel', reliefSentence: '' });
+    assert.equal(ui.getState().view, 'question');
+    assert.ok(ui.getState().evaluated.length > 0);
+    ui.dispatch({ type: 'CREATE_CASE', fields: { plaintiff: 'Bea', defendant: 'Cy', caseNumber: '2026-CP-23-00002' } });
+    const created = ui.getState();
+    assert.equal(created.view, 'cases');
+    assert.notEqual(created.activeCaseId, firstId);
+    assert.ok(Array.isArray(created.evaluated));
+    assert.equal(created.evaluated.length, 0);
+    assert.ok(Array.isArray(created.deadlines));
+    assert.equal(created.deadlines.length, 0);
+    assert.equal(created.question, null);
+    assert.equal(created.preview, null);
+  });
+
+  it('clears the checklist and deadlines when the motion type is unknown', () => {
+    const { ui } = session();
+    ui.dispatch({ type: 'CREATE_CASE', fields: { plaintiff: 'Ada' } });
+    ui.dispatch({ type: 'START_MOTION', typeId: 'compel', reliefSentence: '' });
+    assert.equal(ui.getState().view, 'question');
+    assert.ok(ui.getState().evaluated.length > 0);
+    assert.ok(ui.getState().deadlines.length > 0);
+
+    ui.dispatch({ type: 'START_MOTION', typeId: 'summary-judgment', reliefSentence: '' });
+    const state = ui.getState();
+    assert.match(state.error, /Unknown motion type/);
+    assert.equal(state.view, 'cases');
+    assert.ok(Array.isArray(state.evaluated));
+    assert.equal(state.evaluated.length, 0);
+    assert.ok(Array.isArray(state.deadlines));
+    assert.equal(state.deadlines.length, 0);
+    assert.equal(state.question, null);
+    assert.equal(state.preview, null);
+  });
 });
