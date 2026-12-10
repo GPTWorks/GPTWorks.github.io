@@ -87,4 +87,72 @@ describe('MotionTemplate', () => {
       'Counsel for Jane Doe conferred.'
     );
   });
+
+  it('omits the optional hearing-date sentence when the date is blank', () => {
+    const continuance = MotionChecklists.expandType(catalog, 'continuance');
+    const record = {
+      plaintiff: 'Jane Doe',
+      defendant: 'John Roe',
+      caseNumber: '2024-CP-23-01234',
+      movingParty: 'Jane Doe',
+      opposingParty: 'John Roe',
+      counselName: 'Pat Lee',
+      counselBarNumber: '12345',
+      counselAddress: '1 Main St, Greenville, SC',
+      counselEmail: 'pat@example.com',
+      counselPhone: '864-555-0100',
+      opposingCounselName: 'Alex Kim',
+      rosterType: 'jury trial',
+      trialRosterPublishedDate: '2026-01-06',
+      continuanceBasis: 'a medical procedure',
+      consultedOpposing: true,
+      copyToCajAndCoordinator: true,
+      servedPersons: 'Alex Kim, counsel for John Roe',
+      serviceMethod: 'e-file and email',
+      certificateOfServiceDate: '2026-01-08',
+    };
+    const doc = MotionTemplate.build(continuance, { fields: record }, {
+      typeId: 'continuance',
+      title: continuance.titleTemplate,
+      reliefSentence: '',
+      answers: answersFrom(record),
+    }, MotionCaption);
+    const body = doc.paragraphs.map((p) => p.text).join('\n');
+    assert.equal(/presently set for/.test(body), false);
+    assert.match(body, /jury trial/);
+  });
+
+  it('prints the optional hearing-date sentence when the date is known', () => {
+    const continuance = MotionChecklists.expandType(catalog, 'continuance');
+    const record = {
+      plaintiff: 'Jane Doe',
+      defendant: 'John Roe',
+      caseNumber: '2024-CP-23-01234',
+      movingParty: 'Jane Doe',
+      opposingParty: 'John Roe',
+      counselName: 'Pat Lee',
+      counselBarNumber: '12345',
+      counselAddress: '1 Main St, Greenville, SC',
+      counselEmail: 'pat@example.com',
+      counselPhone: '864-555-0100',
+      opposingCounselName: 'Alex Kim',
+      rosterType: 'jury trial',
+      trialRosterPublishedDate: '2026-01-06',
+      hearingDate: '2026-01-15',
+      continuanceBasis: 'a medical procedure',
+      consultedOpposing: true,
+      copyToCajAndCoordinator: true,
+      servedPersons: 'Alex Kim, counsel for John Roe',
+      serviceMethod: 'e-file and email',
+      certificateOfServiceDate: '2026-01-08',
+    };
+    const doc = MotionTemplate.build(continuance, { fields: record }, {
+      typeId: 'continuance',
+      title: continuance.titleTemplate,
+      reliefSentence: '',
+      answers: answersFrom(record),
+    }, MotionCaption);
+    const body = doc.paragraphs.map((p) => p.text).join('\n');
+    assert.match(body, /presently set for January 15, 2026/);
+  });
 });

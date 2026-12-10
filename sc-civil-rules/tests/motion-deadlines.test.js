@@ -54,4 +54,20 @@ describe('MotionDeadlines', () => {
       '2021-07-06'
     );
   });
+
+  it('observes a Saturday day-after-Christmas on Monday when Friday is already Christmas', () => {
+    assert.equal(MotionDeadlines.isNonBusiness(new Date(Date.UTC(2026, 11, 28))), true);
+    assert.equal(
+      MotionDeadlines.addPeriod('2026-12-18', { days: 10, countMethod: 'calendar' }),
+      '2026-12-29'
+    );
+  });
+
+  it('observes Saturday New Year\'s Day on the previous Friday', () => {
+    assert.equal(MotionDeadlines.isNonBusiness(new Date(Date.UTC(2021, 11, 31))), true);
+    assert.equal(
+      MotionDeadlines.addPeriod('2021-12-21', { days: 10, countMethod: 'calendar' }),
+      '2022-01-03'
+    );
+  });
 });

@@ -29,44 +29,48 @@
 
   function holidaySet(year) {
     const set = {};
-    function add(date) {
-      set[formatYmd(date)] = true;
-      const day = date.getUTCDay();
-      if (day === 6) {
-        const friday = new Date(date.getTime());
-        friday.setUTCDate(friday.getUTCDate() - 1);
-        set[formatYmd(friday)] = true;
-      } else if (day === 0) {
-        const monday = new Date(date.getTime());
-        monday.setUTCDate(monday.getUTCDate() + 1);
-        set[formatYmd(monday)] = true;
-      }
-    }
-    add(new Date(Date.UTC(year, 0, 1)));
-    add(nthWeekday(year, 0, 1, 3));
-    add(nthWeekday(year, 1, 1, 3));
-    add(new Date(Date.UTC(year, 4, 10)));
-    add(lastWeekday(year, 4, 1));
-    add(new Date(Date.UTC(year, 5, 19)));
-    add(new Date(Date.UTC(year, 6, 4)));
-    add(nthWeekday(year, 8, 1, 1));
-    add(new Date(Date.UTC(year, 10, 11)));
+    const dates = [
+      new Date(Date.UTC(year, 0, 1)),
+      nthWeekday(year, 0, 1, 3),
+      nthWeekday(year, 1, 1, 3),
+      new Date(Date.UTC(year, 4, 10)),
+      lastWeekday(year, 4, 1),
+      new Date(Date.UTC(year, 5, 19)),
+      new Date(Date.UTC(year, 6, 4)),
+      nthWeekday(year, 8, 1, 1),
+      new Date(Date.UTC(year, 10, 11)),
+    ];
     const thanksgiving = nthWeekday(year, 10, 4, 4);
-    add(thanksgiving);
+    dates.push(thanksgiving);
     const fridayAfter = new Date(thanksgiving.getTime());
     fridayAfter.setUTCDate(fridayAfter.getUTCDate() + 1);
-    add(fridayAfter);
-    add(new Date(Date.UTC(year, 11, 24)));
-    add(new Date(Date.UTC(year, 11, 25)));
-    add(new Date(Date.UTC(year, 11, 26)));
+    dates.push(fridayAfter);
+    dates.push(new Date(Date.UTC(year, 11, 24)));
+    dates.push(new Date(Date.UTC(year, 11, 25)));
+    dates.push(new Date(Date.UTC(year, 11, 26)));
+    dates.forEach(function (date) {
+      set[formatYmd(date)] = true;
+    });
+    dates.forEach(function (date) {
+      const day = date.getUTCDay();
+      if (day !== 0 && day !== 6) return;
+      const observed = new Date(date.getTime());
+      if (day === 6) observed.setUTCDate(observed.getUTCDate() - 1);
+      else observed.setUTCDate(observed.getUTCDate() + 1);
+      while (set[formatYmd(observed)] || observed.getUTCDay() === 0 || observed.getUTCDay() === 6) {
+        observed.setUTCDate(observed.getUTCDate() + 1);
+      }
+      set[formatYmd(observed)] = true;
+    });
     return set;
   }
 
   function isNonBusiness(date) {
     const day = date.getUTCDay();
     if (day === 0 || day === 6) return true;
-    const holidays = holidaySet(date.getUTCFullYear());
-    return !!holidays[formatYmd(date)];
+    const ymd = formatYmd(date);
+    const year = date.getUTCFullYear();
+    return !!(holidaySet(year)[ymd] || holidaySet(year + 1)[ymd]);
   }
 
   function nextBusiness(date) {

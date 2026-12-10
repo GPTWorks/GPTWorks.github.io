@@ -28,9 +28,19 @@
     return vars;
   }
 
+  function isFilled(value) {
+    if (value === true || value === false) return true;
+    if (typeof value === 'string') return value.trim().length > 0;
+    return false;
+  }
+
   function paragraphFor(item, vars) {
     if ((item.id === 'conferenceDate' || item.id === 'conferenceResult') && vars.oralConferenceHeld !== true) {
       return '';
+    }
+    if (item.required === false) {
+      const value = vars[item.id] != null ? vars[item.id] : vars[item.caseField];
+      if (!isFilled(value)) return '';
     }
     const local = Object.assign({}, vars);
     Object.keys(local).forEach(function (key) {
