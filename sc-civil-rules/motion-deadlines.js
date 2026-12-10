@@ -1,0 +1,93 @@
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.MotionDeadlines = factory();
+}(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  function parseYmd(ymd) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || '');
+    if (!m) return null;
+    return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  }
+
+  function formatYmd(date) {
+    const y = date.getUTCFullYear();
+    const mo = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const d = String(date.getUTCDate()).padStart(2, '0');
+    return y + '-' + mo + '-' + d;
+  }
+
+  function nthWeekday(year, monthIndex, weekday, n) {
+    const first = new Date(Date.UTC(year, monthIndex, 1));
+    const shift = (weekday - first.getUTCDay() + 7) % 7;
+    return new Date(Date.UTC(year, monthIndex, 1 + shift + (n - 1) * 7));
+  }
+
+  function lastWeekday(year, monthIndex, weekday) {
+    const last = new Date(Date.UTC(year, monthIndex + 1, 0));
+    const back = (last.getUTCDay() - weekday + 7) % 7;
+    return new Date(Date.UTC(year, monthIndex, last.getUTCDate() - back));
+  }
+
+  function holidaySet(year) {
+    const set = {};
+    function add(date) { set[formatYmd(date)] = true; }
+    add(new Date(Date.UTC(year, 0, 1)));
+    add(nthWeekday(year, 0, 1, 3));
+    add(nthWeekday(year, 1, 1, 3));
+    add(new Date(Date.UTC(year, 4, 10)));
+    add(lastWeekday(year, 4, 1));
+    add(new Date(Date.UTC(year, 5, 19)));
+    add(new Date(Date.UTC(year, 6, 4)));
+    add(nthWeekday(year, 8, 1, 1));
+    add(new Date(Date.UTC(year, 10, 11)));
+    add(nthWeekday(year, 10, 4, 4));
+    add(new Date(Date.UTC(year, 11, 25)));
+    return set;
+  }
+
+  function isNonBusiness(date) {
+    const day = date.getUTCDay();
+    if (day === 0 || day === 6) return true;
+    const holidays = holidaySet(date.getUTCFullYear());
+    return !!holidays[formatYmd(date)];
+  }
+
+  function nextBusiness(date) {
+    const next = new Date(date.getTime());
+    while (isNonBusiness(next)) next.setUTCDate(next.getUTCDate() + 1);
+    return next;
+  }
+
+  function addPeriod(startYmd, spec) {
+    const start = parseYmd(startYmd);
+    if (!start) return null;
+    const days = spec.days;
+    if (days === 0) return formatYmd(nextBusiness(start));
+    let remaining = days;
+    const cursor = new Date(start.getTime());
+    while (remaining > 0) {
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+      if (spec.countMethod === 'under7' && isNonBusiness(cursor)) continue;
+      remaining -= 1;
+    }
+    return formatYmd(nextBusiness(cursor));
+  }
+
+  function compute(deadlineRules, fields) {
+    fields = fields || {};
+    const computed = {};
+    return deadlineRules.map(function (rule) {
+      if (rule.sameAs && computed[rule.sameAs]) {
+        return { id: rule.id, label: rule.label, date: computed[rule.sameAs], note: 'Same day as filing.' };
+      }
+      const source = fields[rule.fromField];
+      if (!source) {
+        return { id: rule.id, label: rule.label, date: null, note: 'Enter ' + rule.fromField + ' to compute.' };
+      }
+      const date = addPeriod(source, { days: rule.days, countMethod: rule.countMethod });
+      computed[rule.id] = date;
+      return { id: rule.id, label: rule.label, date: date, note: '' };
+    });
+  }
+
+  return { addPeriod, compute, isNonBusiness };
+}));
