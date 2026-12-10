@@ -1,0 +1,66 @@
+'use strict';
+const { describe, it } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const { loadUmd } = require('./helpers/load-umd');
+
+const MotionCaption = loadUmd('motion-caption.js');
+const MotionChecklists = loadUmd('motion-checklists.js');
+const MotionTemplate = loadUmd('motion-template.js');
+const catalog = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'motion-checklists.json'), 'utf8'));
+const compel = MotionChecklists.expandType(catalog, 'compel');
+
+const fields = {
+  plaintiff: 'Jane Doe',
+  defendant: 'John Roe',
+  caseNumber: '2024-CP-23-01234',
+  movingParty: 'Jane Doe',
+  opposingParty: 'John Roe',
+  counselName: 'Pat Lee',
+  counselBarNumber: '12345',
+  counselAddress: '1 Main St, Greenville, SC',
+  counselEmail: 'pat@example.com',
+  counselPhone: '864-555-0100',
+  opposingCounselName: 'Alex Kim',
+  discoveryVehicle: 'interrogatories',
+  discoveryServedDate: '2026-01-06',
+  discoveryResponseDueDate: '2026-02-05',
+  oralConferenceHeld: true,
+  conferenceDate: '2026-02-10',
+  conferenceResult: 'no dates for a privilege log',
+  requestedRelief: 'serve complete answers and a privilege log within fourteen days',
+  notSeekingDayOfHearingResolution: true,
+  servedPersons: 'Alex Kim, counsel for John Roe',
+  serviceMethod: 'e-file and email',
+  certificateOfServiceDate: '2026-02-12',
+};
+
+describe('MotionTemplate', () => {
+  it('fills numbered paragraphs from the compel checklist without adding extra sentences', () => {
+    const doc = MotionTemplate.build(compel, { fields: fields }, {
+      typeId: 'compel',
+      title: 'MOTION TO COMPEL',
+      reliefSentence: 'Compel answers to the first set of interrogatories.',
+      answers: {},
+    }, MotionCaption);
+    assert.deepEqual(doc.captionLines[0], 'STATE OF SOUTH CAROLINA');
+    assert.equal(doc.captionLines[1], 'COUNTY OF GREENVILLE');
+    assert.equal(doc.caseNumber, '2024-CP-23-01234');
+    assert.equal(doc.title, 'MOTION TO COMPEL');
+    assert.equal(doc.intro, 'Compel answers to the first set of interrogatories.');
+    assert.equal(doc.paragraphs[0].number, 1);
+    assert.match(doc.paragraphs[0].text, /interrogatories/);
+    assert.match(doc.paragraphs.map((p) => p.text).join('\n'), /orally or in person/);
+    assert.match(doc.certificate, /Alex Kim/);
+    assert.match(doc.certificate, /e-file and email/);
+    assert.equal(doc.paragraphs.some((p) => /therefore, the Court should find/i.test(p.text)), false);
+  });
+
+  it('substitutes only {{field}} placeholders', () => {
+    assert.equal(
+      MotionTemplate.fillTemplate('Counsel for {{movingParty}} conferred.', { movingParty: 'Jane Doe' }),
+      'Counsel for Jane Doe conferred.'
+    );
+  });
+});
