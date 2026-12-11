@@ -368,9 +368,9 @@
       const source = video.querySelector("source");
       if (source) source.addEventListener("error", showFallback);
       const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const grownTime = () => (Number.isFinite(video.duration) ? Math.max(0.4, video.duration - 0.5) : 9.2);
+      const beforeEnding = () => (Number.isFinite(video.duration) ? Math.max(1, video.duration - 0.9) : 9.1);
       const holdGrownTree = () => {
-        video.currentTime = grownTime();
+        video.currentTime = Math.max(0.4, beforeEnding() - 0.15);
         video.pause();
       };
       if (motion.matches) {
@@ -388,7 +388,7 @@
           }, { once: true });
         };
         video.addEventListener("timeupdate", () => {
-          if (Number.isFinite(video.duration) && video.currentTime >= video.duration - 0.2) restartGrowth();
+          if (video.currentTime >= beforeEnding()) restartGrowth();
         });
         video.addEventListener("ended", restartGrowth);
       }

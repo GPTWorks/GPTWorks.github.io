@@ -811,7 +811,8 @@ section[id] { scroll-margin-top: 84px; }
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 8px 16px 20px;
+  padding: 16px 16px 20px;
+  overflow: visible;
   text-align: center;
 }
 .hero.door .logo-well {
@@ -891,4 +892,8 @@ section[id] { scroll-margin-top: 84px; }
 @keyframes door-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
+}
+@media (max-height: 520px) {
+  .hero.door .logo-well { width: min(50vw, 176px); }
+  .hero.door .orbits { inset: 0; }
 }
