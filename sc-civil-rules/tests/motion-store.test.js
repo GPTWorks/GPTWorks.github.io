@@ -106,5 +106,8 @@ describe('motions under a case', () => {
     assert.equal(motion.title, 'Motion to Alter or Amend');
     assert.equal(motion.status, 'draft');
     assert.equal(motion.reliefSentence, 'Alter the order entered March 1, 2026.');
+    assert.equal(motion.intendedFileDate, '');
+    api.updateMotion('id-1', motion.id, { intendedFileDate: '2026-03-12' });
+    assert.equal(api.getMotion('id-1', motion.id).intendedFileDate, '2026-03-12');
   });
 });

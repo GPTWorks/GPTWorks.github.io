@@ -129,6 +129,7 @@
         created: now(),
         updated: now(),
         answers: spec.answers || {},
+        intendedFileDate: spec.intendedFileDate || '',
         exportedAt: null,
       };
       record.motions = [motion].concat(record.motions);
@@ -143,7 +144,7 @@
       if (!record) throw new Error('Unknown case.');
       const motion = record.motions.find(function (item) { return item.id === motionId; });
       if (!motion) throw new Error('Unknown motion.');
-      const allowed = ['title', 'reliefSentence', 'status', 'answers', 'exportedAt'];
+      const allowed = ['title', 'reliefSentence', 'status', 'answers', 'intendedFileDate', 'exportedAt'];
       for (const key of allowed) {
         if (Object.prototype.hasOwnProperty.call(patch, key)) motion[key] = patch[key];
       }

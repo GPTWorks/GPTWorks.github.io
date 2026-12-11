@@ -76,11 +76,18 @@
         $('#preview-text').textContent = MotionExport.toPlainText(state.preview);
       }
       const showLists = state.view === 'question' || state.view === 'preview';
+      $('#file-date-form').hidden = !showLists;
+      if (showLists) $('#intended-file-date').value = state.intendedFileDate || '';
       $('#checklist-status').innerHTML = showLists
         ? (state.evaluated || []).map((row) => `<li class="status-${row.status}"><strong>${row.status === 'present' ? 'Present' : 'Missing'}</strong> — ${escape(row.item.label)}</li>`).join('')
         : '';
       $('#deadline-list').innerHTML = showLists
-        ? (state.deadlines || []).map((row) => `<li><strong>${escape(row.label)}</strong><br>${row.date ? escape(row.date) : escape(row.note || '')}</li>`).join('')
+        ? (state.deadlines || []).map((row) => {
+            const calc = row.date
+              ? '<br>Calculated: ' + escape(row.date)
+              : '<br><span class="muted">' + escape(row.note || 'Enter the date you will file.') + '</span>';
+            return '<li><strong>' + escape(row.label) + '</strong><br>' + escape(row.requirement || '') + calc + '</li>';
+          }).join('')
         : '';
     }
 
@@ -147,6 +154,10 @@
     };
     $('#question-no').onclick = () => {
       dispatchAndPaint({ type: 'ANSWER', value: false });
+    };
+    $('#file-date-form').onsubmit = (event) => {
+      event.preventDefault();
+      dispatchAndPaint({ type: 'SET_INTENDED_FILE_DATE', date: $('#intended-file-date').value });
     };
     $('#export-txt').onclick = () => {
       const doc = ui.getState().preview;

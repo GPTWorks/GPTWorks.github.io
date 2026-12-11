@@ -14,6 +14,7 @@
       evaluated: [],
       deadlines: [],
       preview: null,
+      intendedFileDate: '',
       error: '',
       notice: '',
     };
@@ -29,7 +30,9 @@
     function showQuestionOrPreview(caseRecord, motion, checklist) {
       const evaluated = libs.Gap.evaluate(checklist.items, caseRecord.fields, motion.answers);
       const next = libs.Gap.nextMissing(evaluated);
-      const deadlines = libs.Deadlines.compute(checklist.deadlines, caseRecord.fields);
+      const deadlines = libs.Deadlines.compute(checklist.deadlines, {
+        intendedFileDate: motion.intendedFileDate,
+      });
       if (next) {
         state = {
           view: 'question',
@@ -44,6 +47,7 @@
           evaluated: evaluated,
           deadlines: deadlines,
           preview: null,
+          intendedFileDate: motion.intendedFileDate || '',
           error: '',
           notice: '',
         };
@@ -58,6 +62,7 @@
         evaluated: evaluated,
         deadlines: deadlines,
         preview: preview,
+        intendedFileDate: motion.intendedFileDate || '',
         error: '',
         notice: '',
       };
@@ -76,6 +81,7 @@
             evaluated: [],
             deadlines: [],
             preview: null,
+            intendedFileDate: '',
             notice: 'Case saved in this browser.',
           });
           return;
@@ -90,6 +96,7 @@
             evaluated: [],
             deadlines: [],
             preview: null,
+            intendedFileDate: '',
             notice: '',
           });
           return;
@@ -112,6 +119,7 @@
               evaluated: [],
               deadlines: [],
               preview: null,
+              intendedFileDate: '',
             });
             return;
           }
@@ -148,6 +156,19 @@
             Gap: libs.Gap,
           });
           showQuestionOrPreview(result.caseRecord, result.motion, checklist);
+          return;
+        }
+        case 'SET_INTENDED_FILE_DATE': {
+          if (!state.activeCaseId || !state.activeMotionId) {
+            state = Object.assign({}, state, { error: 'Start a motion first.' });
+            return;
+          }
+          const motion = store.updateMotion(state.activeCaseId, state.activeMotionId, {
+            intendedFileDate: event.date || '',
+          });
+          const active = store.getCase(state.activeCaseId);
+          const checklist = checklistFor(motion.typeId);
+          showQuestionOrPreview(active, motion, checklist);
           return;
         }
         case 'MARK_EXPORTED': {

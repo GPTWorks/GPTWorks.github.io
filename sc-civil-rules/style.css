@@ -271,14 +271,14 @@ dialog textarea{resize:vertical}
 .motion-workspace{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.4fr) minmax(220px,1fr);gap:22px;margin-top:28px}
 .motion-pane{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px}
 .motion-pane h2{font:400 22px/1.2 var(--font-display);letter-spacing:.05em;margin:0 0 14px}
-#case-form,#start-form,#question-form{display:grid;gap:12px;margin-bottom:18px}
-#case-form label,#start-form label,#question-form label{display:block;font-size:13.5px;font-weight:600}
-#case-form input,#start-form input,#start-form select,#question-form input{
+#case-form,#start-form,#question-form,#file-date-form{display:grid;gap:12px;margin-bottom:18px}
+#case-form label,#start-form label,#question-form label,#file-date-form label{display:block;font-size:13.5px;font-weight:600}
+#case-form input,#start-form input,#start-form select,#question-form input,#file-date-form input{
   display:block;width:100%;margin-top:6px;font:16px/1.5 var(--font-ui);border:1px solid var(--line-strong);
   border-radius:var(--radius);background:var(--paper);padding:9px 11px;color:var(--ink)
 }
 .motion-case,.motion-item{border-top:1px solid var(--line);padding:12px 0}
-.motion-case button,.motion-item button,.motion-exports button,#question-yesno button,#case-form button,#start-form button,#question-form button{
+.motion-case button,.motion-item button,.motion-exports button,#question-yesno button,#case-form button,#start-form button,#question-form button,#file-date-form button{
   background:var(--paper);border:1px solid var(--line-strong);border-radius:var(--radius);color:var(--ink);padding:7px 12px;font-size:14px
 }
 .motion-case.active,.motion-item.active{border-left:2px solid var(--accent);padding-left:10px}
@@ -294,7 +294,7 @@ dialog textarea{resize:vertical}
 @media(max-width:900px){.motion-workspace{grid-template-columns:1fr}.motion-main{padding:28px 22px 40px}}
 @media print{
   .motion-page header,.motion-page .section-tabs,.motion-page #case-form,.motion-page #start-form,
-  .motion-page #question-form,.motion-page #case-list,.motion-page #motion-list,.motion-page .motion-exports,
+  .motion-page #question-form,.motion-page #file-date-form,.motion-page #case-list,.motion-page #motion-list,.motion-page .motion-exports,
   .motion-page .forms-intro,.motion-page .forms-note,.motion-page .forms-heading,.motion-page .motion-pane:first-child,
   .motion-page .motion-pane:last-child,#motion-notice,#motion-error{display:none!important}
   .motion-workspace{display:block}

@@ -94,22 +94,40 @@
     return formatYmd(nextBusiness(cursor));
   }
 
+  function describeRequirement(rule) {
+    if (rule.sameAs) return 'Same day as filing.';
+    if (rule.countMethod === 'under7') {
+      return rule.days + (rule.days === 1 ? ' day' : ' days') + ', skipping weekends and holidays.';
+    }
+    return rule.days + (rule.days === 1 ? ' calendar day.' : ' calendar days.');
+  }
+
   function compute(deadlineRules, fields) {
     fields = fields || {};
+    const start = fields.intendedFileDate;
     const computed = {};
     return deadlineRules.map(function (rule) {
+      const requirement = describeRequirement(rule);
+      const base = {
+        id: rule.id,
+        label: rule.label,
+        days: rule.days,
+        countMethod: rule.countMethod,
+        requirement: requirement,
+      };
       if (rule.sameAs && computed[rule.sameAs]) {
-        return { id: rule.id, label: rule.label, date: computed[rule.sameAs], note: 'Same day as filing.' };
+        computed[rule.id] = computed[rule.sameAs];
+        return Object.assign({}, base, { date: computed[rule.sameAs], note: requirement });
       }
-      const source = fields[rule.fromField];
-      if (!source) {
-        return { id: rule.id, label: rule.label, date: null, note: 'Enter ' + rule.fromField + ' to compute.' };
+      if (!start) {
+        return Object.assign({}, base, { date: null, note: 'Enter the date you will file.' });
       }
-      const date = addPeriod(source, { days: rule.days, countMethod: rule.countMethod });
+      const addDays = rule.id === 'file' ? 0 : rule.days;
+      const date = addPeriod(start, { days: addDays, countMethod: rule.countMethod });
       computed[rule.id] = date;
-      return { id: rule.id, label: rule.label, date: date, note: '' };
+      return Object.assign({}, base, { date: date, note: requirement });
     });
   }
 
-  return { addPeriod, compute, isNonBusiness };
+  return { addPeriod, compute, isNonBusiness, describeRequirement };
 }));

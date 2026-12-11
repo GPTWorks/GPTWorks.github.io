@@ -90,7 +90,25 @@ describe('MotionUi', () => {
     assert.equal(state.view, 'preview');
     assert.match(state.preview.title, /MOTION TO COMPEL/);
     assert.equal(store.getMotion('id-1', 'id-2').status, 'ready');
+    assert.equal(state.deadlines.find((d) => d.id === 'file').requirement, '0 calendar days.');
+    assert.equal(state.deadlines.find((d) => d.id === 'file').date, null);
+    ui.dispatch({ type: 'SET_INTENDED_FILE_DATE', date: '2026-02-05' });
+    state = ui.getState();
+    assert.equal(state.intendedFileDate, '2026-02-05');
     assert.equal(state.deadlines.find((d) => d.id === 'file').date, '2026-02-05');
+    assert.equal(state.deadlines.find((d) => d.id === 'serve').date, '2026-02-05');
+    assert.equal(store.getMotion('id-1', 'id-2').intendedFileDate, '2026-02-05');
+  });
+
+  it('keeps the file date on the motion, not as a case-wide due date', () => {
+    const { ui, store } = session();
+    ui.dispatch({ type: 'CREATE_CASE', fields: { plaintiff: 'Ada' } });
+    ui.dispatch({ type: 'START_MOTION', typeId: 'rule-59e-52b', reliefSentence: '' });
+    ui.dispatch({ type: 'SET_INTENDED_FILE_DATE', date: '2026-03-12' });
+    assert.equal(ui.getState().deadlines.find((d) => d.id === 'file').requirement, '10 calendar days.');
+    assert.equal(ui.getState().deadlines.find((d) => d.id === 'file').date, '2026-03-12');
+    assert.equal(store.getMotion('id-1', ui.getState().activeMotionId).intendedFileDate, '2026-03-12');
+    assert.equal(store.getCase('id-1').fields.orderReceivedDate, '');
   });
 
   it('rejects a motion type that is not on the fixed list', () => {
