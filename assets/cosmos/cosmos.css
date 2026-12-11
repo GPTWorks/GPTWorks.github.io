@@ -797,8 +797,103 @@ section[id] { scroll-margin-top: 84px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .orbit, .pulse, .reveal, .tree-aura, .logo-well .tree { animation: none; }
+  .orbit, .pulse, .reveal, .tree-aura, .logo-well .tree, .hero.door .logo-well { animation: none; }
   .reveal { opacity: 1; transform: none; }
   .glass:hover { transform: none; }
   .tree-bleed { opacity: 0.35; }
+}
+
+/* Front door: glass tree, name, four tools. */
+.hero.door {
+  min-height: calc(100svh - 72px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px 16px 20px;
+  overflow: visible;
+  text-align: center;
+}
+.hero.door .logo-well {
+  width: min(58vw, 250px);
+  overflow: visible;
+  animation: door-float 9s ease-in-out infinite;
+}
+.hero.door .glass-orb {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #000;
+}
+.hero.door .glass-orb .tree {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 36%;
+  border-radius: 0;
+  animation: none;
+  filter: none;
+}
+.hero.door video.tree {
+  mix-blend-mode: normal;
+  aspect-ratio: auto;
+}
+.hero.door .orbits { inset: -8%; }
+.hero.door .orbit { border-color: rgba(192, 90, 255, 0.78); }
+.hero.door .orbit.b { border-color: rgba(103, 232, 249, 0.42); }
+.hero.door .orbit.c { border-color: rgba(255, 79, 216, 0.5); }
+.hero.door .door-name {
+  margin: 20px 0 4px;
+  font-size: clamp(2.2rem, 11vw, 4.4rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  background: linear-gradient(90deg, #67e8f9 0%, #f4f7ff 46%, #e879f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.door-tools {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(100%, 440px);
+  margin: 12px auto 0;
+}
+.door-tools .sphere {
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 8px;
+  padding: 4px 0 0;
+}
+.door-tools .orb {
+  width: min(100%, 84px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 8px 10px 14px rgba(255, 255, 255, 0.12),
+    0 0 16px rgba(168, 85, 247, 0.45);
+}
+.door-tools .sphere-title {
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+.creator-story { padding-top: 8px; }
+.creator-story .actions { margin-top: 0; }
+.creator-story .lede { margin-top: 18px; }
+@keyframes door-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@media (max-height: 520px) {
+  .hero.door .logo-well { width: min(50vw, 176px); }
+  .hero.door .orbits { inset: 0; }
 }
