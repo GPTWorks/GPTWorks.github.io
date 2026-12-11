@@ -1,0 +1,30 @@
+---
+description: How we build the public GPT Works site
+alwaysApply: true
+---
+
+# How we build this site
+
+The Owner decides. The Builder builds.
+
+## How we talk
+- Plain language.
+- Visuals first: a picture, a mockup, or a preview link. Then a short explanation.
+
+## How we decide
+- Design choices come as 2 or 3 visual options.
+- One change at a time.
+- Plan only the next version.
+- Before building, show a visual map of the site and its phases. Update that map whenever the plan changes.
+
+## How the work moves
+- Work happens on a branch.
+- The Owner gets a preview to click.
+- Nothing goes live without the Owner's GO. Live means the public site.
+
+## What stays on the site
+- Keep the bright purple, cosmic, floaty look.
+- The current site is the foundation. New parts are built onto it.
+- The only build-in-public work is the bot organization, shown piece by piece, with nothing personal in it.
+- An app or tool appears on the site only after the Owner says it is finished and ready to announce.
+- Keep personal material out of this repo, this site, and these rules.
