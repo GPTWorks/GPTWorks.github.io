@@ -29,7 +29,7 @@
     </nav>
   </header>
   <main>
-    <section class="hero" id="creator">
+    <section class="hero door" id="creator">
       <div class="logo-well" aria-label="GPTWorks animated tree">
         <div class="tree-aura" aria-hidden="true"></div>
         <div class="orbits" aria-hidden="true">
@@ -37,29 +37,69 @@
           <i class="orbit b"><b></b></i>
           <i class="orbit c"><b></b></i>
         </div>
-        <video
-          id="tree-video"
-          class="tree"
-          autoplay
-          muted
-          playsinline
-          preload="auto"
-          poster="images/gptworks-logo-tree-poster.jpg"
-          aria-label="GPTWorks logo: a glowing circuit tree grows inside a glass sphere, then GPTWorks appears">
-          <source src="images/gptworks-logo-tree.mp4" type="video/mp4">
-        </video>
-        <img class="tree tree-fallback" src="images/gptworks-logo-tree-poster.jpg" alt="GPTWorks logo: a glowing circuit tree in a glass sphere above the word GPTWorks" hidden>
-      </div>
-      <article class="hero-copy">
-        <p class="kicker">Creator</p>
-        <h1>GPTWorks</h1>
-        <div class="actions">
-          <a class="pill" href="tools/water-tornado.html">Build a water tornado <span aria-hidden="true">→</span></a>
-          <a class="pill" href="#work">See the work <span aria-hidden="true">→</span></a>
+        <div class="glass-orb">
+          <video
+            id="tree-video"
+            class="tree"
+            autoplay
+            muted
+            playsinline
+            preload="auto"
+            poster="images/gptworks-tree-sphere.jpg"
+            aria-label="A glowing circuit tree grows inside a glass sphere">
+            <source src="images/gptworks-logo-tree.mp4" type="video/mp4">
+          </video>
+          <img class="tree tree-fallback" src="images/gptworks-tree-sphere.jpg" alt="A glowing circuit tree in a glass sphere" hidden>
         </div>
-        <p class="lede">I'm a single mom who found a way to take the weight of the world off my shoulders with AI. I'm always chasing the most efficient, effective, productive version of myself, and that's why I keep making all these things.</p>
-        <p class="lede">Tools I’m thoughtfully building and sharing. Each reflects time, care, and purpose.</p>
-      </article>
+      </div>
+      <h1 class="door-name">GPTWorks</h1>
+      <nav class="door-tools" aria-label="Featured tools">
+        <a class="sphere" href="orrery/" aria-label="Orrery">
+          <span class="orb">
+            <img class="holo" src="images/stills/orrery.jpg" alt="">
+            <span class="orb-shade" aria-hidden="true"></span>
+            <span class="orb-shine" aria-hidden="true"></span>
+            <span class="orb-stars" aria-hidden="true"></span>
+          </span>
+          <span class="sphere-title">Orrery</span>
+        </a>
+        <a class="sphere" href="https://cosmic-drift.grok.me" target="_blank" rel="noopener" aria-label="Cosmic Drift">
+          <span class="orb">
+            <img class="holo" src="images/stills/cosmic-drift.jpg" alt="">
+            <span class="orb-shade" aria-hidden="true"></span>
+            <span class="orb-shine" aria-hidden="true"></span>
+            <span class="orb-stars" aria-hidden="true"></span>
+          </span>
+          <span class="sphere-title">Drift</span>
+        </a>
+        <a class="sphere" href="https://helioscape.grok.me" target="_blank" rel="noopener" aria-label="Helioscape">
+          <span class="orb">
+            <img class="holo" src="images/stills/helioscape.jpg" alt="">
+            <span class="orb-shade" aria-hidden="true"></span>
+            <span class="orb-shine" aria-hidden="true"></span>
+            <span class="orb-stars" aria-hidden="true"></span>
+          </span>
+          <span class="sphere-title">Helios</span>
+        </a>
+        <a class="sphere" href="sc-civil-rules/" aria-label="SC Civil Rules">
+          <span class="orb">
+            <img class="holo" src="images/stills/sc-civil-rules.jpg" alt="">
+            <span class="orb-shade" aria-hidden="true"></span>
+            <span class="orb-shine" aria-hidden="true"></span>
+            <span class="orb-stars" aria-hidden="true"></span>
+          </span>
+          <span class="sphere-title">Rules</span>
+        </a>
+      </nav>
+    </section>
+
+    <section class="section creator-story">
+      <div class="actions">
+        <a class="pill" href="tools/water-tornado.html">Build a water tornado <span aria-hidden="true">→</span></a>
+        <a class="pill" href="#work">See the work <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="lede">I'm a single mom who found a way to take the weight of the world off my shoulders with AI. I'm always chasing the most efficient, effective, productive version of myself, and that's why I keep making all these things.</p>
+      <p class="lede">Tools I’m thoughtfully building and sharing. Each reflects time, care, and purpose.</p>
     </section>
 
     <section class="section record" id="record">
@@ -327,6 +367,18 @@
       video.addEventListener("error", showFallback);
       const source = video.querySelector("source");
       if (source) source.addEventListener("error", showFallback);
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const holdGrownTree = () => {
+        if (video.duration) video.currentTime = Math.min(7.4, video.duration - 0.2);
+        video.pause();
+      };
+      if (motion.matches) {
+        video.addEventListener("loadedmetadata", holdGrownTree);
+      } else {
+        video.addEventListener("timeupdate", () => {
+          if (video.currentTime >= 8.1) video.currentTime = 0.4;
+        });
+      }
     })();
   </script>
 </body>
