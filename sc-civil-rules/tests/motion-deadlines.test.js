@@ -42,6 +42,7 @@ describe('MotionDeadlines', () => {
     const result = MotionDeadlines.compute(type.deadlines, { intendedFileDate: '2026-03-07' });
     assert.equal(result.find((row) => row.id === 'file').date, '2026-03-09');
     assert.equal(result.find((row) => row.id === 'serve').date, '2026-03-09');
+    assert.equal(result.find((row) => row.id === 'reply').date, '2026-03-16');
   });
 
   it('rolls a last day that falls on Saturday', () => {

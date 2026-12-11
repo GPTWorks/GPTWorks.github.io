@@ -122,8 +122,9 @@
       if (!start) {
         return Object.assign({}, base, { date: null, note: 'Enter the date you will file.' });
       }
+      const from = rule.id === 'file' ? start : (computed.file || start);
       const addDays = rule.id === 'file' ? 0 : rule.days;
-      const date = addPeriod(start, { days: addDays, countMethod: rule.countMethod });
+      const date = addPeriod(from, { days: addDays, countMethod: rule.countMethod });
       computed[rule.id] = date;
       return Object.assign({}, base, { date: date, note: requirement });
     });
