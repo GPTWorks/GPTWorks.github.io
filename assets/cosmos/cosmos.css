@@ -805,17 +805,17 @@ section[id] { scroll-margin-top: 84px; }
 
 /* Front door: glass tree, name, four tools. */
 .hero.door {
-  min-height: 100svh;
+  min-height: calc(100svh - 72px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 12px 16px 32px;
+  padding: 8px 16px 20px;
   text-align: center;
 }
 .hero.door .logo-well {
-  width: min(62vw, 280px);
+  width: min(58vw, 250px);
   overflow: visible;
   animation: door-float 9s ease-in-out infinite;
 }
@@ -823,14 +823,19 @@ section[id] { scroll-margin-top: 84px; }
   position: relative;
   z-index: 1;
   width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #000;
 }
 .hero.door .glass-orb .tree {
-  position: relative;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  max-width: 100%;
-  display: block;
-  object-fit: contain;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 36%;
   border-radius: 0;
   animation: none;
   filter: none;
@@ -839,7 +844,7 @@ section[id] { scroll-margin-top: 84px; }
   mix-blend-mode: normal;
   aspect-ratio: auto;
 }
-.hero.door .orbits { inset: 4% -8% 26%; }
+.hero.door .orbits { inset: -8%; }
 .hero.door .orbit { border-color: rgba(192, 90, 255, 0.78); }
 .hero.door .orbit.b { border-color: rgba(103, 232, 249, 0.42); }
 .hero.door .orbit.c { border-color: rgba(255, 79, 216, 0.5); }

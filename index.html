@@ -368,16 +368,29 @@
       const source = video.querySelector("source");
       if (source) source.addEventListener("error", showFallback);
       const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const grownTime = () => (Number.isFinite(video.duration) ? Math.max(0.4, video.duration - 0.5) : 9.2);
       const holdGrownTree = () => {
-        if (video.duration) video.currentTime = Math.min(7.4, video.duration - 0.2);
+        video.currentTime = grownTime();
         video.pause();
       };
       if (motion.matches) {
         video.addEventListener("loadedmetadata", holdGrownTree);
       } else {
+        let restarting = false;
+        const restartGrowth = () => {
+          if (restarting || video.currentTime < 1) return;
+          restarting = true;
+          video.currentTime = 0.4;
+          video.addEventListener("seeked", () => {
+            restarting = false;
+            const play = video.play();
+            if (play && typeof play.catch === "function") play.catch(() => {});
+          }, { once: true });
+        };
         video.addEventListener("timeupdate", () => {
-          if (video.currentTime >= 8.1) video.currentTime = 0.4;
+          if (Number.isFinite(video.duration) && video.currentTime >= video.duration - 0.2) restartGrowth();
         });
+        video.addEventListener("ended", restartGrowth);
       }
     })();
   </script>
