@@ -893,6 +893,24 @@ section[id] { scroll-margin-top: 84px; }
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
 }
+@media (min-width: 1000px) {
+  .hero.door .logo-well { width: min(38vw, 48vh, 540px); }
+  .hero.door .door-name {
+    margin: 28px 0 6px;
+    font-size: clamp(3.6rem, 4.2vw, 5.6rem);
+  }
+  .door-tools {
+    width: min(72%, 760px);
+    gap: 40px;
+    margin-top: 20px;
+  }
+  .door-tools .orb { width: min(100%, 120px); }
+  .door-tools .sphere-title { font-size: 1rem; letter-spacing: 0.08em; }
+}
+@media (min-width: 1000px) and (max-height: 820px) {
+  .hero.door .logo-well { width: min(34vw, 42vh, 420px); }
+  .hero.door .orbits { inset: -4%; }
+}
 @media (max-height: 520px) {
   .hero.door .logo-well { width: min(50vw, 176px); }
   .hero.door .orbits { inset: 0; }
