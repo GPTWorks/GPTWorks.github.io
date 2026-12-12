@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motion tool · Greenville Common Pleas</title>
+  <meta name="description" content="Checklist form filler for Greenville County Common Pleas motions. Local to this browser. No argument drafting.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%274%27 fill=%27%231A1A1A%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Montserrat,Helvetica,Arial,sans-serif%27 font-size=%2715%27 font-weight=%27bold%27 fill=%27%23F7F7F7%27 text-anchor=%27middle%27%3ESC%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500&family=Montserrat:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#0c0b12">
+  <script src="local-data.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script src="motion-caption.js" defer></script>
+  <script src="motion-store.js" defer></script>
+  <script src="motion-checklists.js" defer></script>
+  <script src="motion-gap.js" defer></script>
+  <script src="motion-record-answer.js" defer></script>
+  <script src="motion-deadlines.js" defer></script>
+  <script src="motion-template.js" defer></script>
+  <script src="motion-export.js" defer></script>
+  <script src="motion-pdf.js" defer></script>
+  <script src="motion-ui.js" defer></script>
+  <script src="motion-tool.js" defer></script>
+</head>
+<body class="motion-page">
+  <a class="skip" href="#motion-main">Skip to motion tool</a>
+  <header>
+    <a class="gw-mark" href="../index.html"><img src="../images/gptworks-logo.png" alt="GPTWorks" width="42" height="42"></a>
+    <a class="brand" href="index.html"><span class="monogram">SC</span><span>South Carolina<small>RULES OF CIVIL PROCEDURE</small></span></a>
+    <div class="header-actions">
+      <a class="header-link" href="../index.html">GPTWorks</a>
+      <div class="edition">Greenville County Common Pleas<span>Motion tool · this browser only</span></div>
+    </div>
+  </header>
+  <nav class="section-tabs" aria-label="Site sections">
+    <a href="index.html">Civil Rules</a>
+    <a href="elements.html">Elements of a Civil Claim</a>
+    <a href="greenville.html">Greenville County Common Pleas</a>
+    <a href="landlord-tenant-act.html">Landlord & Tenant Act</a>
+    <a href="court-forms.html">Court Forms</a>
+    <a href="motion-tool.html" aria-current="page">Motion tool</a>
+  </nav>
+  <main id="motion-main" class="motion-main" tabindex="-1">
+    <div class="forms-heading">
+      <div>
+        <p class="forms-kicker">GREENVILLE COMMON PLEAS ONLY</p>
+        <h1>Motion tool</h1>
+      </div>
+    </div>
+    <p class="forms-intro">Checklist filler for motions already on the short list. It does not search the rules, pick a backup rule, or write the argument. Cases and motions stay in this browser, like Saved research.</p>
+    <p class="forms-note">Caption is always State of South Carolina, County of Greenville, Court of Common Pleas, Thirteenth Judicial Circuit. Confirm the official rule text and the February 13, 2026 Greenville order before filing.</p>
+    <p id="motion-notice" role="status" aria-live="polite"></p>
+    <p id="motion-error" role="alert"></p>
+    <div class="motion-workspace">
+      <section class="motion-pane" aria-labelledby="cases-heading">
+        <h2 id="cases-heading">Cases</h2>
+        <form id="case-form">
+          <label>Plaintiff <input id="field-plaintiff" name="plaintiff" required></label>
+          <label>Defendant <input id="field-defendant" name="defendant" required></label>
+          <label>Case number <input id="field-caseNumber" name="caseNumber" required placeholder="2024-CP-23-01234"></label>
+          <button type="submit" class="primary">Save case in this browser</button>
+        </form>
+        <div id="case-list"></div>
+      </section>
+      <section class="motion-pane" aria-labelledby="step-heading">
+        <h2 id="step-heading">Motion</h2>
+        <form id="start-form">
+          <label>Motion type
+            <select id="motion-type" required>
+              <option value="">Select a motion already on the list</option>
+              <option value="rule-59e-52b">Rule 59(e) / 52(b)</option>
+              <option value="compel">Compel</option>
+              <option value="leave-to-amend">Leave to amend</option>
+              <option value="continuance">Continuance / remove from roster</option>
+              <option value="protective-redaction">Protective / redaction</option>
+            </select>
+          </label>
+          <label>What should the Court do <span class="muted">(optional, one sentence)</span>
+            <input id="relief-sentence" maxlength="500" placeholder="Not required">
+          </label>
+          <button type="submit" class="primary">Start this motion</button>
+        </form>
+        <div id="motion-list"></div>
+        <form id="question-form" hidden>
+          <p id="question-label"></p>
+          <input id="question-short" type="text">
+          <input id="question-date" type="date">
+          <div id="question-yesno" class="motion-yesno" hidden>
+            <button type="button" id="question-yes">Yes</button>
+            <button type="button" id="question-no">No</button>
+          </div>
+          <button type="submit" id="question-submit" class="primary">Save answer</button>
+        </form>
+        <article id="preview" hidden>
+          <pre id="preview-text"></pre>
+          <div class="motion-exports">
+            <button type="button" id="export-pdf" class="primary">Download PDF</button>
+            <button type="button" id="export-md">Download markdown</button>
+            <button type="button" id="export-txt">Download plain text</button>
+          </div>
+        </article>
+      </section>
+      <section class="motion-pane" aria-labelledby="status-heading">
+        <h2 id="status-heading">Checklist</h2>
+        <ul id="checklist-status"></ul>
+        <h2>Deadlines</h2>
+        <form id="file-date-form" hidden>
+          <label>Date you will file
+            <input id="intended-file-date" type="date">
+          </label>
+          <button type="submit" class="primary">Save file date</button>
+        </form>
+        <ul id="deadline-list"></ul>
+      </section>
+    </div>
+  </main>
+  <noscript>This motion tool needs JavaScript to save cases in this browser.</noscript>
+</body>
+</html>
