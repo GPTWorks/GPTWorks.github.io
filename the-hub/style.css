@@ -1,6 +1,7 @@
 :root{--navy:#0f1b33;--blue:#2457d6;--teal:#12a594;--bg:#f4f6fb;--ink:#1c2538;--muted:#5d6b85}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}section.wrap{padding:28px 20px}
+.top{position:sticky;top:0;background:var(--navy);z-index:5}.nav{display:flex;justify-content:space-between;align-items:center;min-height:56px;flex-wrap:wrap}.brand{color:#fff;font-weight:800;font-size:1.2rem;text-decoration:none}nav a{color:#c9d5f2;text-decoration:none;margin-left:16px;font-size:.92rem}nav a:hover{color:#fff}
 .hero{background:linear-gradient(135deg,#0f1b33,#2457d6 70%,#12a594);color:#fff;padding:64px 0 56px}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;opacity:.85;margin:0}.hero h1{font-size:clamp(2rem,6vw,3.4rem);margin:.2em 0}.lead{max-width:640px;font-size:1.12rem;opacity:.95}
 .btn{display:inline-block;margin-top:14px;background:#fff;color:var(--navy);padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none}.btn:hover{transform:translateY(-1px)}
 h2{font-size:1.6rem;margin:0 0 16px}.announce{margin-top:-28px;position:relative}.ann{background:#fff;border-left:6px solid var(--teal);border-radius:12px;padding:22px 26px;box-shadow:0 8px 24px rgba(15,27,51,.12)}.ann h2{margin:8px 0}.ann small{color:var(--muted)}
@@ -14,4 +15,4 @@ h2{font-size:1.6rem;margin:0 0 16px}.announce{margin-top:-28px;position:relative
 .gantt{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.wk{background:#f4f6fb;border-radius:8px;padding:8px 10px;font-size:.82rem}.wk i{display:block;font-style:normal;font-weight:700;color:var(--blue)}.wk.cur{background:#e4ebff;outline:2px solid var(--blue)}
 a{color:var(--blue)}footer{background:var(--navy);color:#9fb0d6;padding:22px 0;text-align:center;margin-top:30px;font-size:.88rem}
 .locked{cursor:default!important}.lock{display:block;font-size:.7rem;font-weight:700;color:#7a869e;letter-spacing:.02em;margin-top:4px}.btn .lock{display:block;margin:2px 0 0;color:#5d6b85;font-size:.68rem}div.qcard.locked:hover,div.lib.locked:hover{transform:none;box-shadow:0 2px 8px rgba(15,27,51,.07);color:var(--ink)}span.locked{color:var(--blue)}
-.hero{padding:44px 0}
+@media(max-width:640px){nav{display:none}.hero{padding:44px 0}}
