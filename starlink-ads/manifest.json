@@ -1,0 +1,15 @@
+{
+  "project": "Starlink ads",
+  "ads": [
+    {"title": "Don't Wake the Tiger", "video": "dont-wake-the-tiger.mp4", "poster": "dont-wake-the-tiger.jpg", "featured": true},
+    {"title": "The Plan Holds", "video": "the-plan-holds.mp4", "poster": "the-plan-holds.jpg", "featured": false},
+    {"title": "The Deadline", "video": "the-deadline.mp4", "poster": "the-deadline.jpg", "featured": false},
+    {"title": "Anywhere", "video": "anywhere.mp4", "poster": "anywhere.jpg", "featured": false},
+    {"title": "Last House on the Road (Snowy Cabin)", "video": "last-house-on-the-road-snowy-cabin.mp4", "poster": "last-house-on-the-road-snowy-cabin.jpg", "featured": false},
+    {"title": "Last House on the Road (Farmhouse at Dawn)", "video": "last-house-on-the-road-farmhouse-at-dawn.mp4", "poster": "last-house-on-the-road-farmhouse-at-dawn.jpg", "featured": false},
+    {"title": "Look Up", "video": "look-up.mp4", "poster": "look-up.jpg", "featured": false},
+    {"title": "The Last Bar", "video": "the-last-bar.mp4", "poster": "the-last-bar.jpg", "featured": false},
+    {"title": "Connected When It Counts", "video": "connected-when-it-counts.mp4", "poster": "connected-when-it-counts.jpg", "featured": false},
+    {"title": "Health and Wellness", "video": "health-and-wellness.mp4", "poster": "health-and-wellness.jpg", "featured": false}
+  ]
+}

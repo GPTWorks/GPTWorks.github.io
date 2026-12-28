@@ -1,0 +1,230 @@
+/* Showcase pages: Starlink concept ads and bot posters. */
+.showcase-main {
+  width: min(1180px, calc(100% - 32px));
+}
+
+.showcase-note {
+  max-width: 40rem;
+  margin: 0 0 28px;
+  color: var(--muted);
+}
+
+.ad-featured,
+.ad-card,
+.poster-card {
+  min-width: 0;
+}
+
+.ad-featured {
+  margin: 0 0 36px;
+}
+
+.ad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 16px;
+}
+
+.ad-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #05060a;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 12px 28px rgba(0, 0, 0, 0.38);
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+}
+
+.ad-stage img,
+.ad-stage video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #000;
+}
+
+.ad-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+.ad-play span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 64px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-family: var(--ui);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 0 22px rgba(190, 214, 255, 0.28);
+}
+
+.ad-featured .ad-play span {
+  min-width: 84px;
+  min-height: 84px;
+  font-size: 0.86rem;
+}
+
+.ad-title,
+.poster-title {
+  margin: 10px 0 0;
+  font-family: var(--ui);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: #fff;
+}
+
+.ad-featured .ad-title {
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  letter-spacing: 0.12em;
+}
+
+.ad-card .ad-title {
+  font-size: 0.95rem;
+}
+
+.ad-kicker {
+  margin: 0 0 8px;
+  font-family: var(--ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.poster-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 18px;
+  align-items: start;
+}
+
+.poster-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.poster-frame {
+  display: block;
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #05060a;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 12px 28px rgba(0, 0, 0, 0.38);
+}
+
+.poster-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.poster-title {
+  font-size: 0.92rem;
+}
+
+.poster-dialog {
+  width: min(96vw, 1100px);
+  max-width: 96vw;
+  max-height: 94vh;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  background: #05060a;
+  color: #fff;
+}
+
+.poster-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.poster-dialog-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.poster-dialog-bar p {
+  margin: 0;
+  font-family: var(--ui);
+  letter-spacing: 0.08em;
+}
+
+.poster-dialog-close {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-family: var(--ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.poster-dialog img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background: #000;
+}
+
+.showcase-actions {
+  margin-top: 36px;
+}
+
+@media (max-width: 900px) {
+  .ad-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .ad-grid,
+  .poster-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ad-play span,
+  .ad-featured .ad-play span {
+    min-width: 56px;
+    min-height: 56px;
+  }
+}
